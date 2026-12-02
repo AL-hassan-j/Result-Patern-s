@@ -3,22 +3,29 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Test Run Report — Gilgamesh.Results</title>
+  <title>Gilgamesh.Results — API Documentation &amp; Test Execution Report</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #0f172a;
-      --surface: #1e293b;
-      --surface-hover: #273549;
-      --border: #334155;
-      --text-main: #f8fafc;
-      --text-muted: #94a3b8;
-      --pass: #10b981;
-      --pass-bg: rgba(16, 185, 129, 0.12);
-      --fail: #ef4444;
-      --fail-bg: rgba(239, 68, 68, 0.12);
-      --skip: #f59e0b;
-      --skip-bg: rgba(245, 158, 11, 0.12);
-      --accent: #38bdf8;
+      --bg-void: #07090f;
+      --bg-surface: #0e131f;
+      --bg-card: rgba(18, 25, 40, 0.72);
+      --bg-card-hover: rgba(25, 34, 54, 0.9);
+      --border-subtle: rgba(212, 175, 55, 0.16);
+      --border-glow: rgba(212, 175, 55, 0.45);
+      --gold-primary: #e2b857;
+      --gold-bright: #ffd97d;
+      --gold-dim: #9e7e34;
+      --cyan-accent: #38bdf8;
+      --emerald-pass: #10b981;
+      --emerald-bg: rgba(16, 185, 129, 0.12);
+      --emerald-border: rgba(16, 185, 129, 0.35);
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --shadow-epic: 0 25px 50px -12px rgba(0, 0, 0, 0.75);
     }
 
     * {
@@ -28,402 +35,1239 @@
     }
 
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
-      background-color: var(--bg);
-      color: var(--text-main);
+      background-color: var(--bg-void);
+      color: var(--text-primary);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
       line-height: 1.6;
-      padding: 2rem 1rem;
+      background-image:
+        radial-gradient(circle at 15% 10%, rgba(226, 184, 87, 0.08) 0%, transparent 40%),
+        radial-gradient(circle at 85% 20%, rgba(56, 189, 248, 0.06) 0%, transparent 45%),
+        radial-gradient(circle at 50% 90%, rgba(16, 185, 129, 0.05) 0%, transparent 50%),
+        linear-gradient(180deg, #07090f 0%, #0a0e18 100%);
+    }
+
+    /* Subtle Mesopotamian geometric grid overlay */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background-image: 
+        linear-gradient(rgba(226, 184, 87, 0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(226, 184, 87, 0.025) 1px, transparent 1px);
+      background-size: 48px 48px;
+      pointer-events: none;
+      z-index: 0;
     }
 
     .container {
-      max-width: 1100px;
+      position: relative;
+      z-index: 1;
+      max-width: 1320px;
       margin: 0 auto;
+      padding: 2.5rem 1.5rem 5rem;
     }
 
-    header {
+    /* Header / Hero Banner */
+    .hero {
+      position: relative;
+      background: linear-gradient(135deg, rgba(16, 23, 38, 0.92), rgba(10, 14, 24, 0.96));
+      border: 1px solid var(--border-subtle);
+      border-radius: 24px;
+      padding: 2.5rem;
+      margin-bottom: 2rem;
+      box-shadow: var(--shadow-epic);
+      overflow: hidden;
+      backdrop-filter: blur(16px);
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--gold-primary), var(--cyan-accent), var(--gold-primary), transparent);
+    }
+
+    .hero-top {
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
+      align-items: flex-start;
+      gap: 1.5rem;
+    }
+
+    .brand-tag {
+      display: inline-flex;
       align-items: center;
-      gap: 1rem;
-      margin-bottom: 2rem;
-      padding-bottom: 1.25rem;
-      border-bottom: 1px solid var(--border);
-    }
-
-    header h1 {
-      font-size: 1.75rem;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-    }
-
-    .badge-runtime {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      color: var(--accent);
+      gap: 0.5rem;
       padding: 0.35rem 0.85rem;
       border-radius: 999px;
-      font-size: 0.85rem;
+      background: rgba(226, 184, 87, 0.1);
+      border: 1px solid rgba(226, 184, 87, 0.3);
+      color: var(--gold-bright);
+      font-size: 0.78rem;
       font-weight: 600;
-    }
-
-    .summary-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-      gap: 1rem;
-      margin-bottom: 2rem;
-    }
-
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 1.25rem;
-    }
-
-    .card .label {
-      font-size: 0.8rem;
+      letter-spacing: 0.08em;
       text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--text-muted);
+      margin-bottom: 0.9rem;
+    }
+
+    .hero h1 {
+      font-family: 'Cinzel', serif;
+      font-size: clamp(1.85rem, 3.5vw, 2.75rem);
+      font-weight: 900;
+      letter-spacing: 0.03em;
+      background: linear-gradient(120deg, #ffffff 10%, var(--gold-bright) 55%, var(--gold-primary) 90%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
       margin-bottom: 0.4rem;
     }
 
-    .card .value {
-      font-size: 1.85rem;
-      font-weight: 700;
+    .hero-subtitle {
+      color: var(--text-secondary);
+      font-size: 0.95rem;
+      max-width: 680px;
     }
 
-    .card.pass .value { color: var(--pass); }
-    .card.fail .value { color: var(--fail); }
-    .card.skip .value { color: var(--skip); }
-    .card.rate .value { color: var(--accent); }
+    .status-seal {
+      display: flex;
+      align-items: center;
+      gap: 0.9rem;
+      background: var(--emerald-bg);
+      border: 1px solid var(--emerald-border);
+      padding: 0.9rem 1.4rem;
+      border-radius: 16px;
+      box-shadow: 0 0 30px rgba(16, 185, 129, 0.15);
+    }
 
-    .assembly-box {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      overflow: hidden;
+    .pulse-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--emerald-pass);
+      box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
+      70% { box-shadow: 0 0 0 10px rgba(16, 185, 129, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+    }
+
+    .seal-text strong {
+      display: block;
+      color: #34d399;
+      font-size: 1.05rem;
+      letter-spacing: 0.04em;
+    }
+
+    .seal-text span {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+
+    .meta-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 1rem;
+      margin-top: 2rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .meta-item {
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+    }
+
+    .meta-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+    }
+
+    .meta-value {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.85rem;
+      color: var(--text-primary);
+    }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1.25rem;
       margin-bottom: 2rem;
     }
 
-    .assembly-header {
-      padding: 1rem 1.25rem;
-      background: rgba(15, 23, 42, 0.45);
-      border-bottom: 1px solid var(--border);
+    .kpi-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 18px;
+      padding: 1.4rem 1.5rem;
+      backdrop-filter: blur(12px);
+      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .kpi-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--border-glow);
+      box-shadow: 0 15px 30px -10px rgba(0, 0, 0, 0.6);
+    }
+
+    .kpi-title {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--text-secondary);
+      margin-bottom: 0.5rem;
+    }
+
+    .kpi-number {
+      font-size: 2.15rem;
+      font-weight: 700;
+      font-family: 'JetBrains Mono', monospace;
+      line-height: 1.1;
+    }
+
+    .kpi-sub {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 0.45rem;
+    }
+
+    .text-gold { color: var(--gold-bright); }
+    .text-emerald { color: #34d399; }
+    .text-cyan { color: var(--cyan-accent); }
+
+    /* Visual Breakdown Section */
+    .analytics-row {
+      display: grid;
+      grid-template-columns: 1fr 2fr;
+      gap: 1.25rem;
+      margin-bottom: 2rem;
+    }
+
+    @media (max-width: 920px) {
+      .analytics-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 20px;
+      padding: 1.6rem;
+      backdrop-filter: blur(12px);
+    }
+
+    .panel-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
+      margin-bottom: 1.25rem;
+    }
+
+    .panel-title {
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--gold-bright);
+      letter-spacing: 0.02em;
+    }
+
+    /* Library documentation and examples */
+    .guide {
+      display: grid;
+      gap: 1.25rem;
+      margin-bottom: 2rem;
+    }
+
+    .guide-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1rem;
+    }
+
+    .guide-card {
+      background: rgba(12, 18, 31, 0.78);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 1.25rem;
+      min-width: 0;
+    }
+
+    .guide-card h3 {
+      color: var(--gold-bright);
+      font-size: 1rem;
+      margin-bottom: 0.55rem;
+    }
+
+    .guide-card p,
+    .guide-card li {
+      color: var(--text-secondary);
+      font-size: 0.88rem;
+    }
+
+    .guide-card ul {
+      margin: 0.45rem 0 0 1.1rem;
+    }
+
+    .code-block {
+      position: relative;
+      margin-top: 0.8rem;
+      overflow-x: auto;
+      border: 1px solid rgba(56, 189, 248, 0.16);
+      border-radius: 12px;
+      background: #080b12;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.025);
+    }
+
+    .code-block pre {
+      margin: 0;
+      padding: 1rem 1.1rem;
+      color: #dbeafe;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      line-height: 1.65;
+      tab-size: 2;
+    }
+
+    .code-block code {
+      white-space: pre;
+    }
+
+    .api-table,
+    .state-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 0.55rem;
+      font-size: 0.82rem;
+    }
+
+    .api-table th,
+    .api-table td,
+    .state-table th,
+    .state-table td {
+      text-align: left;
+      vertical-align: top;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.055);
+      padding: 0.65rem 0.7rem;
+    }
+
+    .api-table th,
+    .state-table th {
+      color: var(--gold-primary);
+      font-weight: 600;
+    }
+
+    .api-table td,
+    .state-table td {
+      color: var(--text-secondary);
+    }
+
+    .api-table code,
+    .state-table code {
+      color: #bae6fd;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.76rem;
+    }
+
+    .guide-note {
+      display: inline-flex;
+      margin-top: 0.75rem;
+      padding: 0.45rem 0.65rem;
+      border-radius: 999px;
+      border: 1px solid var(--emerald-border);
+      background: var(--emerald-bg);
+      color: #86efac;
+      font-size: 0.76rem;
+    }
+
+    /* Ring Gauge */
+    .ring-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 0.75rem 0;
+    }
+
+    .ring-svg {
+      width: 170px;
+      height: 170px;
+      transform: rotate(-90deg);
+    }
+
+    .ring-bg {
+      fill: none;
+      stroke: rgba(255, 255, 255, 0.07);
+      stroke-width: 12;
+    }
+
+    .ring-progress {
+      fill: none;
+      stroke: url(#goldEmeraldGrad);
+      stroke-width: 12;
+      stroke-linecap: round;
+      stroke-dasharray: 440;
+      stroke-dashoffset: 0;
+      transition: stroke-dashoffset 1.2s ease-out;
+    }
+
+    .ring-center {
+      position: relative;
+      margin-top: -115px;
+      margin-bottom: 58px;
+      text-align: center;
+    }
+
+    .ring-percent {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.9rem;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .ring-label {
+      font-size: 0.75rem;
+      color: #34d399;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    /* Suite Bars */
+    .suite-bars {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .suite-bar-item {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .suite-bar-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+    }
+
+    .suite-name {
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--text-primary);
+    }
+
+    .suite-stats {
+      color: var(--text-secondary);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem;
+    }
+
+    .bar-track {
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--gold-primary), #34d399);
+    }
+
+    /* Filter & Search Controls */
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.5rem;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      padding: 1rem 1.25rem;
+      border-radius: 16px;
+    }
+
+    .search-box {
+      position: relative;
+      flex: 1 1 300px;
+    }
+
+    .search-box input {
+      width: 100%;
+      background: rgba(7, 9, 15, 0.75);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 10px;
+      padding: 0.65rem 1rem 0.65rem 2.5rem;
+      color: var(--text-primary);
+      font-family: 'Inter', sans-serif;
+      font-size: 0.9rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .search-box input:focus {
+      border-color: var(--gold-primary);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 0.85rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    .filter-pills {
+      display: flex;
       flex-wrap: wrap;
       gap: 0.5rem;
     }
 
-    .assembly-path {
-      font-family: "Cascadia Code", "Fira Code", Consolas, monospace;
-      font-size: 0.85rem;
-      color: var(--text-muted);
-      word-break: break-all;
+    .pill {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      color: var(--text-secondary);
+      padding: 0.45rem 0.9rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
     }
 
-    .group-title {
-      padding: 0.75rem 1.25rem;
-      background: rgba(56, 189, 248, 0.08);
-      border-top: 1px solid var(--border);
-      border-bottom: 1px solid var(--border);
-      font-weight: 600;
-      font-size: 0.95rem;
-      color: var(--accent);
+    .pill:hover {
+      border-color: var(--gold-dim);
+      color: var(--text-primary);
+    }
+
+    .pill.active {
+      background: rgba(226, 184, 87, 0.16);
+      border-color: var(--gold-primary);
+      color: var(--gold-bright);
+    }
+
+    .sort-select {
+      background: rgba(7, 9, 15, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: var(--text-primary);
+      padding: 0.55rem 0.9rem;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      outline: none;
+      cursor: pointer;
+    }
+
+    /* Test Suites Accordion / Cards */
+    .suite-group {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 18px;
+      margin-bottom: 1.25rem;
+      overflow: hidden;
+      transition: border-color 0.2s ease;
+    }
+
+    .suite-group:hover {
+      border-color: rgba(226, 184, 87, 0.32);
+    }
+
+    .suite-header {
+      padding: 1.15rem 1.5rem;
+      background: rgba(13, 18, 30, 0.85);
       display: flex;
-      justify-content: space-between;
-    }
-
-    .test-list {
-      list-style: none;
-    }
-
-    .test-item {
-      display: flex;
+      flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
       gap: 1rem;
-      padding: 0.85rem 1.25rem;
-      border-bottom: 1px solid rgba(51, 65, 85, 0.5);
-      transition: background 0.15s ease;
+      cursor: pointer;
+      user-select: none;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
     }
 
-    .test-item:last-child {
-      border-bottom: none;
-    }
-
-    .test-item:hover {
-      background: var(--surface-hover);
-    }
-
-    .test-left {
+    .suite-title-wrap {
       display: flex;
       align-items: center;
       gap: 0.75rem;
-      min-width: 0;
+    }
+
+    .chevron {
+      color: var(--gold-primary);
+      transition: transform 0.25s ease;
+      font-size: 0.85rem;
+    }
+
+    .suite-group.collapsed .chevron {
+      transform: rotate(-90deg);
+    }
+
+    .suite-group.collapsed .test-list {
+      display: none;
+    }
+
+    .suite-heading {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.98rem;
+      font-weight: 600;
+      color: #ffffff;
+    }
+
+    .suite-ns {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .suite-badges {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+    }
+
+    .badge-count {
+      background: var(--emerald-bg);
+      color: #34d399;
+      border: 1px solid var(--emerald-border);
+      padding: 0.25rem 0.7rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .badge-time {
+      color: var(--text-secondary);
+      font-size: 0.78rem;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .test-list {
+      divide-y: 1px solid rgba(255, 255, 255, 0.04);
+    }
+
+    .test-row {
+      display: grid;
+      grid-template-columns: auto 1fr auto auto;
+      align-items: center;
+      gap: 1rem;
+      padding: 0.9rem 1.5rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.04);
+      transition: background 0.15s ease;
+    }
+
+    .test-row:hover {
+      background: rgba(255, 255, 255, 0.025);
+    }
+
+    @media (max-width: 720px) {
+      .test-row {
+        grid-template-columns: auto 1fr;
+        gap: 0.5rem 0.75rem;
+      }
+      .test-duration, .test-status {
+        grid-column: 2;
+      }
+    }
+
+    .test-index {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      width: 24px;
+    }
+
+    .test-method {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.84rem;
+      color: var(--text-primary);
+      word-break: break-word;
+    }
+
+    .test-param {
+      display: inline-block;
+      margin-top: 0.25rem;
+      padding: 0.15rem 0.55rem;
+      border-radius: 6px;
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      color: #7dd3fc;
+      font-size: 0.74rem;
+    }
+
+    .test-duration {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    .test-duration.highlight-slow {
+      color: var(--gold-bright);
     }
 
     .status-pill {
       display: inline-flex;
       align-items: center;
-      justify-content: center;
-      width: 24px;
-      height: 24px;
-      border-radius: 50%;
-      background: var(--pass-bg);
-      color: var(--pass);
-      font-weight: bold;
-      font-size: 0.85rem;
-      flex-shrink: 0;
-    }
-
-    .test-name {
-      font-family: "Cascadia Code", "Fira Code", Consolas, monospace;
-      font-size: 0.88rem;
-      color: var(--text-main);
-      word-break: break-word;
-    }
-
-    .test-duration {
-      font-family: "Cascadia Code", "Fira Code", Consolas, monospace;
-      font-size: 0.82rem;
-      color: var(--text-muted);
-      background: var(--bg);
-      padding: 0.2rem 0.6rem;
-      border-radius: 6px;
-      border: 1px solid var(--border);
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
-
-    .logs-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 1.25rem;
-    }
-
-    .logs-card h2 {
-      font-size: 1rem;
-      margin-bottom: 0.75rem;
-      color: var(--text-muted);
+      gap: 0.35rem;
+      padding: 0.22rem 0.65rem;
+      border-radius: 999px;
+      background: var(--emerald-bg);
+      border: 1px solid var(--emerald-border);
+      color: #34d399;
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
       text-transform: uppercase;
-      letter-spacing: 0.05em;
     }
 
-    .log-lines {
-      font-family: "Cascadia Code", "Fira Code", Consolas, monospace;
-      font-size: 0.85rem;
-      color: #cbd5e1;
-      background: var(--bg);
-      padding: 1rem;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      line-height: 1.8;
+    /* Footer */
+    .footer {
+      margin-top: 3rem;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      padding-top: 1.5rem;
+    }
+
+    .footer span {
+      color: var(--gold-primary);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 3rem 1rem;
+      color: var(--text-secondary);
+      display: none;
     }
   </style>
 </head>
 <body>
   <div class="container">
-    <header>
-      <div>
-        <h1>Test Run Details</h1>
-        <p style="color: var(--text-muted); font-size: 0.9rem;">Result Pattern Tests — Automated xUnit Execution Report</p>
+    <!-- Hero Header -->
+    <header class="hero">
+      <div class="hero-top">
+        <div>
+          <div class="brand-tag">⚡ xUnit.net VSTest Adapter v3.1.4 • .NET 10.0.15</div>
+          <h1>GILGAMESH.RESULTS</h1>
+          <p class="hero-subtitle">
+            API documentation, practical examples, and comprehensive unit verification for <strong>Gilgamesh.Results.Tests.dll</strong>
+          </p>
+        </div>
+        <div class="status-seal">
+          <div class="pulse-dot"></div>
+          <div class="seal-text">
+            <strong>ALL ASSERTIONS PASSED</strong>
+            <span>Run Outcome: Completed • 0 Failures</span>
+          </div>
+        </div>
       </div>
-      <span class="badge-runtime">xUnit.net v3.1.4 • .NET 10.0.15</span>
+
+      <div class="meta-strip">
+        <div class="meta-item">
+          <span class="meta-label">Executed By</span>
+          <span class="meta-value">DESKTOP-1FA1T1P\AL_HASSAN</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">Execution Timestamp</span>
+          <span class="meta-value">2026-12-02 02:56:02 (+03:00)</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">Test Run ID</span>
+          <span class="meta-value">38e1e815-2c12-4ea1-8ccb</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">Target Runtime</span>
+          <span class="meta-value">64-bit .NET 10.0.15</span>
+        </div>
+      </div>
     </header>
 
-    <section class="summary-grid">
-      <div class="card">
-        <div class="label">Total Tests</div>
-        <div class="value">17</div>
+    <!-- KPI Cards -->
+    <section class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-title">Total Tests</div>
+        <div class="kpi-number text-gold">36</div>
+        <div class="kpi-sub">100% discovered &amp; executed</div>
       </div>
-      <div class="card pass">
-        <div class="label">Passed</div>
-        <div class="value">17</div>
+      <div class="kpi-card">
+        <div class="kpi-title">Passed</div>
+        <div class="kpi-number text-emerald">36</div>
+        <div class="kpi-sub">0 failed • 0 skipped • 0 errors</div>
       </div>
-      <div class="card fail">
-        <div class="label">Failed</div>
-        <div class="value">0</div>
+      <div class="kpi-card">
+        <div class="kpi-title">Test Suites</div>
+        <div class="kpi-number text-cyan">5</div>
+        <div class="kpi-sub">Across 2 test namespaces</div>
       </div>
-      <div class="card skip">
-        <div class="label">Skipped</div>
-        <div class="value">0</div>
-      </div>
-      <div class="card rate">
-        <div class="label">Pass Rate</div>
-        <div class="value">100%</div>
-      </div>
-      <div class="card">
-        <div class="label">Run Duration</div>
-        <div class="value">1s 140ms</div>
+      <div class="kpi-card">
+        <div class="kpi-title">Execution Window</div>
+        <div class="kpi-number text-gold">0.262s</div>
+        <div class="kpi-sub">Sum of test durations (3.93s wall)</div>
       </div>
     </section>
 
-    <section class="assembly-box">
-      <div class="assembly-header">
-        <span style="font-weight: 600;">Assembly</span>
-        <span class="assembly-path">E:\Custom Libarys\Result Patern's\Result Pattern Testsin\Debug
-et10.0\Result Pattern Tests.dll</span>
+    <!-- Analytics Row -->
+    <section class="analytics-row">
+      <div class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title">Pass Rate Integrity</h2>
+        </div>
+        <div class="ring-wrapper">
+          <svg class="ring-svg" viewBox="0 0 160 160">
+            <defs>
+              <linearGradient id="goldEmeraldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#e2b857" />
+                <stop offset="100%" stop-color="#10b981" />
+              </linearGradient>
+            </defs>
+            <circle class="ring-bg" cx="80" cy="80" r="70" />
+            <circle class="ring-progress" cx="80" cy="80" r="70" />
+          </svg>
+          <div class="ring-center">
+            <div class="ring-percent">100%</div>
+            <div class="ring-label">36 / 36 Passed</div>
+          </div>
+        </div>
       </div>
 
-      <!-- DomainErrorTests -->
-      <div class="group-title">
-        <span>DomainErrorTests</span>
-        <span>3 Passed</span>
+      <div class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title">Suite Distribution &amp; Coverage</h2>
+          <span style="font-size: 0.78rem; color: var(--text-muted);">5 Test Classes</span>
+        </div>
+        <div class="suite-bars" id="suiteBars"></div>
       </div>
-      <ul class="test-list">
-        <li class="test-item">
-          <div class="test-left">
-            <span class="status-pill">✔</span>
-            <span class="test-name">None_WhenAccessed_IsNoneReturnsTrue</span>
-          </div>
-          <span class="test-duration">37ms</span>
-        </li>
-        <li class="test-item">
-          <div class="test-left">
-            <span class="status-pill">✔</span>
-            <span class="test-name">None_WhenCheckedWithIsFailure_ReturnsTrue</span>
-          </div>
-          <span class="test-duration">&lt; 1ms</span>
-        </li>
-        <li class="test-item">
-          <div class="test-left">
-            <span class="status-pill">✔</span>
-            <span class="test-name">NullValue_WhenAccessed_HasExpectedCodeMessageAndValidationKind</span>
-          </div>
-          <span class="test-duration">&lt; 1ms</span>
-        </li>
-      </ul>
-
-      <!-- EmptyResultTests -->
-      <div class="group-title">
-        <span>EmptyResultTests</span>
-        <span>7 Passed</span>
-      </div>
-      <ul class="test-list">
-        <li class="test-item">
-          <div class="test-left">
-            <span class="status-pill">✔</span>
-            <span class="test-name">Success_WhenCalled_ReturnsSuccessWithNoError</span>
-          </div>
-          <span class="test-duration">41ms</span>
-        </li>
-        <li class="test-item">
-          <div class="test-left">
-            <span class="status-pill">✔</span>
-            <span class="test-name">Failure_WhenDomainErrorProvided_ReturnsFailureWithExpectedError</span>
-          </div>
-          <span class="test-duration">&lt; 1ms</span>
-        </li>
-        <li class="test-item">
-          <div class="test-left">
-            <span class="status-pill">✔</span>
-            <span class="test-name">ImplicitConversion_FromDomainError_ReturnsFailureWithExpectedError</span>
-          </div>
-          <span class="test-duration">&lt; 1ms</span>
-        </li>
-        <li class="test-item">
-          <div class="test-left">
-            <span class="status-pill">✔</span>
-            <span class="test-name">UpdateData_WhenEmailDoesNotMatch_ReturnsFailureWithExpectedError(email: "email@gmail.com")</span>
-          </div>
-          <span class="test-duration">1ms</span>
-        </li>
-        <li class="test-item">
-          <div class="test-left">
-            <span class="status-pill">✔</span>
-            <span class="test-name">UpdateData_WhenEmailMatches_ReturnsSuccessWithNoError(email: "abdul.hassan.jamal.abdul.hassan@gmail.com")</span>
-          </div>
-          <span class="test-duration">&lt; 1ms</span>
-        </li>
-        <li class="test-item">
-          <div class="test-left">
-            <span class="status-pill">✔</span>
-            <span class="test-name">Constructor_WhenSuccessWithError_ThrowsInvalidOperationException</span>
-          </div>
-          <span class="test-duration">&lt; 1ms</span>
-        </li>
-        <li class="test-item">
-          <div class="test-left">
-            <span class="status-pill">✔</span>
-            <span class="test-name">Constructor_WhenFailureWithNoneError_ThrowsInvalidOperationException</span>
-          </div>
-          <span class="test-duration">&lt; 1ms</span>
-        </li>
-      </ul>
-
-      <!-- ResultTTests -->
-      <div class="group-title">
-        <span>ResultTTests</span>
-        <span>7 Passed</span>
-      </div>
-      <ul class="test-list">
-        <li class="test-item">
-          <div class="test-left">
-            <span class="status-pill">✔</span>
-            <span class="test-name">Success_WithValidValue_ShouldReturnSuccessWithExpectedValueAndNoError</span>
-          </div>
-          <span class="test-duration">&lt; 1ms</span>
-        </li>
-        <li class="test-item">
-          <div class="test-left">
-            <span class="status-pill">✔</span>
-            <span class="test-name">Failure_WithError_ShoukdReturnFailureWithExpectedErrorAndThrowOnValueAccess</span>
-          </div>
-          <span class="test-duration">&lt; 1ms</span>
-        </li>
-        <li class="test-item">
-          <div class="test-left">
-            <span class="status-pill">✔</span>
-            <span class="test-name">ImplicitOperator_WithValidValue_ShouldReturnSuccessWithExpectedValueAndNoError</span>
-          </div>
-          <span class="test-duration">&lt; 1ms</span>
-        </li>
-        <li class="test-item">
-          <div class="test-left">
-            <span class="status-pill">✔</span>
-            <span class="test-name">ImplicitOperator_WithDomainError_ShouldReturnFailureWithExpectedError</span>
-          </div>
-          <span class="test-duration">1ms</span>
-        </li>
-        <li class="test-item">
-          <div class="test-left">
-            <span class="status-pill">✔</span>
-            <span class="test-name">Success_WithNullValueForNullableType_ShouldReturnSuccessWithNullValue</span>
-          </div>
-          <span class="test-duration">37ms</span>
-        </li>
-        <li class="test-item">
-          <div class="test-left">
-            <span class="status-pill">✔</span>
-            <span class="test-name">Divid_WithInputs_ShouldReturnExpectedResultStateAndValue(a: 10, b: 2, expectedValue: 5, expectedSuccess: True)</span>
-          </div>
-          <span class="test-duration">6ms</span>
-        </li>
-        <li class="test-item">
-          <div class="test-left">
-            <span class="status-pill">✔</span>
-            <span class="test-name">Divid_WithInputs_ShouldReturnExpectedResultStateAndValue(a: 10, b: 0, expectedValue: 0, expectedSuccess: False)</span>
-          </div>
-          <span class="test-duration">1ms</span>
-        </li>
-      </ul>
     </section>
 
-    <section class="logs-card">
-      <h2>Informational Messages</h2>
-      <div class="log-lines">
-        <div>[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.15)</div>
-        <div>[xUnit.net 00:00:00.14] &nbsp;&nbsp;Discovering: Result Pattern Tests</div>
-        <div>[xUnit.net 00:00:00.21] &nbsp;&nbsp;Discovered: &nbsp;Result Pattern Tests</div>
-        <div>[xUnit.net 00:00:00.26] &nbsp;&nbsp;Starting: &nbsp;&nbsp;&nbsp;Result Pattern Tests</div>
-        <div>[xUnit.net 00:00:00.41] &nbsp;&nbsp;Finished: &nbsp;&nbsp;&nbsp;Result Pattern Tests</div>
+    <!-- Library Guide -->
+    <section class="guide" aria-label="Gilgamesh.Results library guide">
+      <div class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title">Library Guide / دليل المكتبة</h2>
+          <span style="font-size: 0.78rem; color: var(--text-muted);">API, examples, and behavior</span>
+        </div>
+
+        <div class="guide-grid">
+          <article class="guide-card">
+            <h3>Quick Start / البداية السريعة</h3>
+            <p>Use <code>Result</code> for operations without a value and <code>Result&lt;T&gt;</code> for operations that return a value.</p>
+            <div class="code-block"><pre><code>using Gilgamesh.Results;
+using Gilgamesh.Results.Errors;
+
+Result deleted = DeleteUser(id);
+
+if (deleted.IsSuccess)
+    Console.WriteLine("Deleted");
+else
+    Console.WriteLine(deleted.Error.Message);</code></pre></div>
+          </article>
+
+          <article class="guide-card">
+            <h3>Result / نتيجة من دون قيمة</h3>
+            <p><code>Result.Success()</code> represents completion. <code>Result.Failure(error)</code> represents an expected domain failure.</p>
+            <div class="code-block"><pre><code>public static Result DeleteUser(Guid id)
+{
+    if (id == Guid.Empty)
+        return DomainError.Validation(
+            "Users.InvalidId",
+            "The user ID is invalid.");
+
+    // Delete the user.
+    return Result.Success();
+}</code></pre></div>
+          </article>
+
+          <article class="guide-card">
+            <h3>Result&lt;T&gt; / نتيجة بقيمة</h3>
+            <p>Read <code>Value</code> only after checking <code>IsSuccess</code>. Accessing it on failure throws <code>InvalidOperationException</code>.</p>
+            <div class="code-block"><pre><code>public Result&lt;User&gt; GetUser(Guid id)
+{
+    User? user = FindUser(id);
+
+    return Result&lt;User&gt;.FromNullable(
+        user,
+        DomainError.NotFound(
+            "Users.NotFound",
+            "The user was not found."));
+}</code></pre></div>
+          </article>
+
+          <article class="guide-card">
+            <h3>Match / تحويل حالة النتيجة</h3>
+            <p><code>Match</code> handles success and failure in one expression and never requires reading <code>Value</code> directly.</p>
+            <div class="code-block"><pre><code>string response = getUserResult.Match(
+    onSuccess: user => $"Found {user.Name}",
+    onFailure: error => error.Message);
+
+deleteResult.Match(
+    onSuccess: () => Console.WriteLine("OK"),
+    onFailure: error => Console.WriteLine(error.Message));</code></pre></div>
+          </article>
+
+          <article class="guide-card">
+            <h3>DomainError / أخطاء المجال</h3>
+            <p>Create stable machine-readable codes and map failures to HTTP semantics or application workflows.</p>
+            <div class="code-block"><pre><code>DomainError.Validation("Email.Invalid", "Email is invalid.");
+DomainError.NotFound("User.NotFound", "User was not found.");
+DomainError.Conflict("Email.Duplicate", "Email already exists.");
+DomainError.Unauthorized("Auth.Required", "Authentication is required.");
+DomainError.Forbidden("User.Permission", "Permission denied.");
+DomainError.Unavailable("Service.Down", "Dependency is unavailable.");
+
+if (error.Is(ErrorKind.NotFound))
+    Console.WriteLine("Missing resource");</code></pre></div>
+          </article>
+
+          <article class="guide-card">
+            <h3>Implicit Conversions / التحويلات الضمنية</h3>
+            <p>Domain errors and ordinary values have conversion operators, while null values follow the configured startup policy.</p>
+            <div class="code-block"><pre><code>Result deleted = DomainError.NotFound(
+    "Users.NotFound",
+    "The user was not found.");
+
+Result&lt;string&gt; message = "Operation completed";
+
+// Failure in both Result and Result&lt;T&gt;
+Result&lt;User&gt; failed = DomainError.Validation(
+    "Users.Invalid",
+    "Invalid user.");</code></pre></div>
+          </article>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title">Null Policy and Startup Configuration</h2>
+          <span style="font-size: 0.78rem; color: var(--text-muted);">Configure before creating a result</span>
+        </div>
+        <div class="guide-grid">
+          <article class="guide-card">
+            <h3>Configuration / الإعداد</h3>
+            <div class="code-block"><pre><code>using Gilgamesh.Results.Configuration;
+
+ResultSettings.Configure(options =>
+{
+    options.NullValue = NullValueBehavior.ConvertToFailure;
+    options.NullValueError = DomainError.Validation(
+        "General.NullValue",
+        "A required value was null.");
+});</code></pre></div>
+            <span class="guide-note">Configure once at application startup</span>
+          </article>
+          <article class="guide-card">
+            <h3>Behavior Matrix / مصفوفة السلوك</h3>
+            <table class="state-table">
+              <thead><tr><th>Policy</th><th>Null passed to <code>Success(T)</code></th></tr></thead>
+              <tbody>
+                <tr><td><code>Throw</code></td><td>Throws <code>ArgumentNullException</code></td></tr>
+                <tr><td><code>ConvertToFailure</code></td><td>Returns failure using <code>NullValueError</code></td></tr>
+                <tr><td><code>Allow</code></td><td>Returns success containing <code>null</code></td></tr>
+              </tbody>
+            </table>
+          </article>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title">API Reference</h2>
+          <span style="font-size: 0.78rem; color: var(--text-muted)">Core public surface</span>
+        </div>
+        <table class="api-table">
+          <thead>
+            <tr><th>Type or member</th><th>Purpose</th><th>Important behavior</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>ResultBase</code></td><td>Shared success/failure state</td><td>Exposes <code>IsSuccess</code>, <code>IsFailure</code>, and <code>Error</code></td></tr>
+            <tr><td><code>Result.Success()</code></td><td>Create a successful operation result</td><td>Uses <code>DomainError.None</code></td></tr>
+            <tr><td><code>Result.Failure(error)</code></td><td>Create a failed operation result</td><td>Rejects <code>DomainError.None</code></td></tr>
+            <tr><td><code>Result.Match(...)</code></td><td>Transform or execute result state</td><td>Returns a value or executes void actions</td></tr>
+            <tr><td><code>Result&lt;T&gt;.Success(value)</code></td><td>Create a valued success</td><td>Applies the startup null policy</td></tr>
+            <tr><td><code>Result&lt;T&gt;.Failure(error)</code></td><td>Create a failed valued result</td><td><code>Value</code> throws <code>InvalidOperationException</code></td></tr>
+            <tr><td><code>Result&lt;T&gt;.FromNullable(value, error)</code></td><td>Map lookup <code>null</code> to failure</td><td>Ignores the global null policy and uses the supplied error</td></tr>
+            <tr><td><code>DomainError</code></td><td>Immutable domain/operation error</td><td>Includes code, message, and <code>ErrorKind</code></td></tr>
+            <tr><td><code>DomainError.Is(kind)</code></td><td>Check an error category</td><td>Compares against <code>Kind</code></td></tr>
+            <tr><td><code>DomainError.IsNone()</code></td><td>Check for no error</td><td>Only <code>DomainError.None</code> represents success</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title">HTTP and Application Mapping Example</h2>
+          <span style="font-size: 0.78rem; color: var(--text-muted)">Convert domain kinds to application responses</span>
+        </div>
+        <div class="code-block"><pre><code>int GetStatusCode(DomainError error)
+{
+    return error.Kind switch
+    {
+        ErrorKind.Validation   =&gt; 400,
+        ErrorKind.Unauthorized =&gt; 401,
+        ErrorKind.Forbidden    =&gt; 403,
+        ErrorKind.NotFound     =&gt; 404,
+        ErrorKind.Conflict     =&gt; 409,
+        ErrorKind.Unavailable  =&gt; 503,
+        _                      =&gt; 500
+    };
+}
+
+IActionResult CreateResponse(Result&lt;User&gt; result)
+{
+    return result.Match&lt;IActionResult&gt;(
+        onSuccess: user =&gt; Ok(user),
+        onFailure: error =&gt; StatusCode(GetStatusCode(error), new
+        {
+            error.Code,
+            error.Message,
+            Kind = error.Kind.ToString()
+        }));
+}</code></pre></div>
       </div>
     </section>
+
+    <!-- Interactive Controls -->
+    <section class="controls">
+      <div class="search-box">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="searchInput" placeholder="Search test methods, parameters, or classes..." />
+      </div>
+      <div class="filter-pills" id="suiteFilters">
+        <button class="pill active" data-suite="ALL">All Suites (36)</button>
+      </div>
+      <select class="sort-select" id="sortSelect">
+        <option value="default">Sort: By Class</option>
+        <option value="slowest">Sort: Slowest First</option>
+        <option value="fastest">Sort: Fastest First</option>
+        <option value="alpha">Sort: Alphabetical</option>
+      </select>
+    </section>
+
+    <!-- Test Results Container -->
+    <main id="suitesContainer"></main>
+    <div class="empty-state" id="emptyState">No matching test cases found for your filter.</div>
+
+    <!-- Footer -->
+    <footer class="footer">
+      Crafted for <span>Gilgamesh.Results</span> • Parsed from VSTest TRX Run <code>38e1e815-2c12-4ea1-8ccb-366bcee9cf8d</code> • <a href="README.md" style="color: var(--cyan-accent);">Repository README</a>
+    </footer>
   </div>
+
+  <script>
+    const rawTests = [
+      { ns: "Result_Pattern_Tests", cls: "ResultMatchTests", name: "Match_Generic_WhenSuccess_InvokesOnSuccessAndReturnsTransformedValue", ms: 223.9757 },
+      { ns: "Result_Pattern_Tests", cls: "ResultMatchTests", name: "Match_Generic_WhenFailure_InvokesOnFailureAndReturnsErrorValue", ms: 1.0279 },
+      { ns: "Result_Pattern_Tests", cls: "ResultMatchTests", name: "Match_Generic_WhenOnSuccessIsNull_ThrowsArgumentNullException", ms: 0.6521 },
+      { ns: "Result_Pattern_Tests", cls: "ResultMatchTests", name: "Match_Generic_WhenOnFailureIsNull_ThrowsArgumentNullException", ms: 0.3671 },
+      { ns: "Result_Pattern_Tests", cls: "ResultMatchTests", name: "Match_GenericVoid_WhenSuccess_ExecutesOnSuccessOnly", ms: 0.3628 },
+      { ns: "Result_Pattern_Tests", cls: "ResultMatchTests", name: "Match_GenericVoid_WhenFailure_ExecutesOnFailureOnly", ms: 5.1340 },
+      { ns: "Result_Pattern_Tests", cls: "ResultMatchTests", name: "Match_GenericVoid_WhenDelegatesAreNull_ThrowsArgumentNullException", ms: 2.0762 },
+      { ns: "Result_Pattern_Tests", cls: "ResultMatchTests", name: "Match_NonGeneric_WhenSuccess_InvokesOnSuccess", ms: 0.7288 },
+      { ns: "Result_Pattern_Tests", cls: "ResultMatchTests", name: "Match_NonGeneric_WhenFailure_InvokesOnFailure", ms: 0.4366 },
+      { ns: "Result_Pattern_Tests", cls: "ResultMatchTests", name: "Match_NonGeneric_WhenDelegatesAreNull_ThrowsArgumentNullException", ms: 1.2261 },
+      { ns: "Result_Pattern_Tests", cls: "ResultMatchTests", name: "Match_NonGenericVoid_WhenSuccessAndFailure_ExecutesExpectedAction", ms: 0.7321 },
+
+      { ns: "Result_Pattern_Tests", cls: "ResultTTests", name: "Success_WithValidValue_ShouldReturnSuccessWithExpectedValueAndNoError", ms: 0.6238 },
+      { ns: "Result_Pattern_Tests", cls: "ResultTTests", name: "Failure_WithError_ShoukdReturnFailureWithExpectedErrorAndThrowOnValueAccess", ms: 0.7382 },
+      { ns: "Result_Pattern_Tests", cls: "ResultTTests", name: "ImplicitOperator_WithValidValue_ShouldReturnSuccessWithExpectedValueAndNoError", ms: 0.4705 },
+      { ns: "Result_Pattern_Tests", cls: "ResultTTests", name: "ImplicitOperator_WithDomainError_ShouldReturnFailureWithExpectedError", ms: 1.4989 },
+      { ns: "Result_Pattern_Tests", cls: "ResultTTests", name: "FromNullable_WithNonNullValueAndCustomError_ReturnsSuccess", ms: 0.4526 },
+      { ns: "Result_Pattern_Tests", cls: "ResultTTests", name: "FromNullable_WithNullReference_ReturnsFailureWithCustomError", ms: 0.4096 },
+      { ns: "Result_Pattern_Tests", cls: "ResultTTests", name: "FromNullable_WithNullValueAndCustomError_ReturnsFailureWithCustomError", ms: 1.0944 },
+      { ns: "Result_Pattern_Tests", cls: "ResultTTests", name: "FromNullable_WithNull_IgnoresNullValueSettingAndReturnsGivenError", ms: 0.6240 },
+      { ns: "Result_Pattern_Tests", cls: "ResultTTests", name: "Divid_WithInputs_ShouldReturnExpectedResultStateAndValue", params: "a: 10, b: 2, expectedValue: 5, expectedSuccess: True", ms: 5.5014 },
+      { ns: "Result_Pattern_Tests", cls: "ResultTTests", name: "Divid_WithInputs_ShouldReturnExpectedResultStateAndValue", params: "a: 10, b: 0, expectedValue: 0, expectedSuccess: False", ms: 5.3900 },
+
+      { ns: "Result_Pattern_Settings_Tests", cls: "ResultSettingsTests", name: "Success_WithNull_ByDefault_ShouldThrow", ms: 0.5550 },
+      { ns: "Result_Pattern_Settings_Tests", cls: "ResultSettingsTests", name: "Success_WithNull_Allow_ShouldSucceedWithNullValue", ms: 0.3482 },
+      { ns: "Result_Pattern_Settings_Tests", cls: "ResultSettingsTests", name: "Success_WithNullableIntNull_Allow_ReturnsSuccessWithNullValue", ms: 0.8908 },
+      { ns: "Result_Pattern_Settings_Tests", cls: "ResultSettingsTests", name: "Success_WithNull_ConvertToFailure_ShouldReturnFailure", ms: 0.4034 },
+      { ns: "Result_Pattern_Settings_Tests", cls: "ResultSettingsTests", name: "Success_WithNullableIntNull_ConvertToFailure_ReturnsFailureAndThrowsOnValueAccess", ms: 3.3635 },
+      { ns: "Result_Pattern_Settings_Tests", cls: "ResultSettingsTests", name: "NullValueBehavior_SwitchingBetweenModesWithReset_BehavesAsExpected", ms: 1.8833 },
+      { ns: "Result_Pattern_Settings_Tests", cls: "ResultSettingsTests", name: "Configure_CalledTwice_ShouldThrow", ms: 0.7138 },
+
+      { ns: "Result_Pattern_Tests", cls: "EmptyResultTests", name: "Success_WhenCalled_ReturnsSuccessWithNoError", ms: 0.3908 },
+      { ns: "Result_Pattern_Tests", cls: "EmptyResultTests", name: "Failure_WhenDomainErrorProvided_ReturnsFailureWithExpectedError", ms: 0.3156 },
+      { ns: "Result_Pattern_Tests", cls: "EmptyResultTests", name: "ImplicitConversion_FromDomainError_ReturnsFailureWithExpectedError", ms: 0.2784 },
+      { ns: "Result_Pattern_Tests", cls: "EmptyResultTests", name: "UpdateData_WhenEmailMatches_ReturnsSuccessWithNoError", params: 'email: "abdul.hassan.jamal.abdul.hassan@gmail.com"', ms: 1.0251 },
+      { ns: "Result_Pattern_Tests", cls: "EmptyResultTests", name: "UpdateData_WhenEmailDoesNotMatch_ReturnsFailureWithExpectedError", params: 'email: "email@gmail.com"', ms: 1.3963 },
+
+      { ns: "Result_Pattern_Tests", cls: "DomainErrorTests", name: "NullValue_WhenAccessed_HasExpectedCodeMessageAndValidationKind", ms: 0.4494 },
+      { ns: "Result_Pattern_Tests", cls: "DomainErrorTests", name: "None_WhenAccessed_IsNoneReturnsTrue", ms: 0.1618 },
+      { ns: "Result_Pattern_Tests", cls: "DomainErrorTests", name: "None_WhenCheckedWithIsNone_ReturnsTrue", ms: 0.9537 }
+    ];
+
+    const classes = [...new Set(rawTests.map(t => t.cls))];
+    let activeSuite = "ALL";
+    let searchQuery = "";
+    let sortMode = "default";
+
+    // Build Suite Bars
+    const suiteBarsEl = document.getElementById("suiteBars");
+    classes.forEach(cls => {
+      const items = rawTests.filter(t => t.cls === cls);
+      const totalMs = items.reduce((acc, cur) => acc + cur.ms, 0);
+      const pct = ((items.length / rawTests.length) * 100).toFixed(1);
+      suiteBarsEl.innerHTML += `
+        <div class="suite-bar-item">
+          <div class="suite-bar-top">
+            <span class="suite-name">${cls}</span>
+            <span class="suite-stats">${items.length} tests (${pct}%) • ${totalMs.toFixed(2)} ms</span>
+          </div>
+          <div class="bar-track">
+            <div class="bar-fill" style="width: ${pct}%"></div>
+          </div>
+        </div>
+      `;
+    });
+
+    // Build Filter Pills
+    const filterContainer = document.getElementById("suiteFilters");
+    classes.forEach(cls => {
+      const count = rawTests.filter(t => t.cls === cls).length;
+      const btn = document.createElement("button");
+      btn.className = "pill";
+      btn.dataset.suite = cls;
+      btn.textContent = `${cls} (${count})`;
+      filterContainer.appendChild(btn);
+    });
+
+    filterContainer.addEventListener("click", (e) => {
+      if (!e.target.classList.contains("pill")) return;
+      document.querySelectorAll(".pill").forEach(p => p.classList.remove("active"));
+      e.target.classList.add("active");
+      activeSuite = e.target.dataset.suite;
+      render();
+    });
+
+    document.getElementById("searchInput").addEventListener("input", (e) => {
+      searchQuery = e.target.value.toLowerCase().trim();
+      render();
+    });
+
+    document.getElementById("sortSelect").addEventListener("change", (e) => {
+      sortMode = e.target.value;
+      render();
+    });
+
+    function formatMs(ms) {
+      return ms >= 10 ? `${ms.toFixed(2)} ms` : `${ms.toFixed(3)} ms`;
+    }
+
+    function render() {
+      const container = document.getElementById("suitesContainer");
+      const emptyState = document.getElementById("emptyState");
+      container.innerHTML = "";
+
+      let filtered = rawTests.filter(t => {
+        const matchesSuite = activeSuite === "ALL" || t.cls === activeSuite;
+        const text = `${t.ns} ${t.cls} ${t.name} ${t.params || ""}`.toLowerCase();
+        const matchesSearch = !searchQuery || text.includes(searchQuery);
+        return matchesSuite && matchesSearch;
+      });
+
+      if (filtered.length === 0) {
+        emptyState.style.display = "block";
+        return;
+      }
+      emptyState.style.display = "none";
+
+      if (sortMode !== "default") {
+        const sorted = [...filtered].sort((a, b) => {
+          if (sortMode === "slowest") return b.ms - a.ms;
+          if (sortMode === "fastest") return a.ms - b.ms;
+          return a.name.localeCompare(b.name);
+        });
+
+        const group = document.createElement("div");
+        group.className = "suite-group";
+        const totalMs = sorted.reduce((s, x) => s + x.ms, 0);
+        group.innerHTML = `
+          <div class="suite-header">
+            <div class="suite-title-wrap">
+              <span class="chevron">▼</span>
+              <div>
+                <div class="suite-heading">Sorted Execution Results</div>
+                <div class="suite-ns">Filtered view across matching suites</div>
+              </div>
+            </div>
+            <div class="suite-badges">
+              <span class="badge-time">${totalMs.toFixed(2)} ms</span>
+              <span class="badge-count">${sorted.length} Passed</span>
+            </div>
+          </div>
+          <div class="test-list">
+            ${sorted.map((t, idx) => renderRow(t, idx + 1, true)).join("")}
+          </div>
+        `;
+        container.appendChild(group);
+        return;
+      }
+
+      const visibleClasses = classes.filter(cls => filtered.some(t => t.cls === cls));
+      visibleClasses.forEach(cls => {
+        const items = filtered.filter(t => t.cls === cls);
+        const totalMs = items.reduce((s, x) => s + x.ms, 0);
+        const ns = items[0].ns;
+
+        const group = document.createElement("div");
+        group.className = "suite-group";
+        group.innerHTML = `
+          <div class="suite-header" onclick="this.parentElement.classList.toggle('collapsed')">
+            <div class="suite-title-wrap">
+              <span class="chevron">▼</span>
+              <div>
+                <div class="suite-heading">${cls}</div>
+                <div class="suite-ns">${ns}</div>
+              </div>
+            </div>
+            <div class="suite-badges">
+              <span class="badge-time">${totalMs.toFixed(2)} ms</span>
+              <span class="badge-count">${items.length} / ${items.length} Passed</span>
+            </div>
+          </div>
+          <div class="test-list">
+            ${items.map((t, idx) => renderRow(t, idx + 1, false)).join("")}
+          </div>
+        `;
+        container.appendChild(group);
+      });
+    }
+
+    function renderRow(t, index, showClass) {
+      const slowClass = t.ms > 50 ? "highlight-slow" : "";
+      const classPrefix = showClass ? `<span style="color: var(--gold-primary);">${t.cls}.</span>` : "";
+      const paramBadge = t.params ? `<div><span class="test-param">Theory(${t.params})</span></div>` : "";
+      return `
+        <div class="test-row">
+          <div class="test-index">#${String(index).padStart(2, '0')}</div>
+          <div class="test-method">
+            ${classPrefix}${t.name}
+            ${paramBadge}
+          </div>
+          <div class="test-duration ${slowClass}">${formatMs(t.ms)}</div>
+          <div class="test-status"><span class="status-pill">✓ Passed</span></div>
+        </div>
+      `;
+    }
+
+    render();
+  </script>
 </body>
 </html>
