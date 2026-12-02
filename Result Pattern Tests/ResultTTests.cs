@@ -126,17 +126,68 @@ public class ResultTTests
     /// Verifies that a successful result can hold a null value for nullable reference types.
     /// </summary>
     [Fact]
-    public void Success_WithNullValueForNullableType_ShouldReturnSuccessWithNullValue()
+    public void FromNullable_WithNonNullValueAndCustomError_ReturnsSuccess()
     {
 
-        var result = Result<string?>.Success(null);
+        // Act
+        var result = Result<int>.FromNullable(num, DomainError.NullValue);
     
+        // Assert
         Assert.True(result.IsSuccess);
-
-        Assert.Null(result.Value);
-    
+        Assert.False(result.IsFailure);
+        Assert.Equal(num, result.Value);
+        Assert.Equal(DomainError.None, result.Error);
     }
 
+    /// <summary>
+    /// Verifies that <see cref="Result{T}.FromNullable(T?, DomainError)"/> returns a failed result
+    /// carrying the specified <see cref="DomainError"/> when the input value is <c>null</c>.
+    /// </summary>
+    [Fact]
+    public void FromNullable_WithNullValueAndCustomError_ReturnsFailureWithCustomError()
+    {
+        // Arrange
+        int? num = null;
+        var error = new DomainError("Item.NotFound", "Item was not found.", ErrorKind.NotFound);
+
+        // Act
+        var result = Result<int?>.FromNullable(num, error);
+
+        // Assert
+        Assert.False(result.IsSuccess);
+        Assert.True(result.IsFailure);
+        Assert.Equal(error, result.Error);
+    }
+
+    /// <summary>
+    /// Verifies that passing a <see langword="null"/> reference to <see cref="Result{T}.FromNullable"/>
+    /// produces a failed result containing the specified <see cref="DomainError"/>.
+    /// </summary>
+    [Fact]
+    public void FromNullable_WithNullReference_ReturnsFailureWithCustomError()
+    {
+        string? name = null;
+        var error = DomainError.NotFound("User.NotFound", "User not found.");
+
+        var result = Result<string>.FromNullable(name, error);
+    
+        Assert.True(result.IsFailure);
+        Assert.Equal(error, result.Error);
+    }
+
+    /// <summary>
+    /// Verifies that <see cref="Result{T}.FromNullable"/> bypasses global null-handling settings
+    /// and always returns the explicitly provided <see cref="DomainError"/> when the value is <see langword="null"/>.
+    /// </summary>
+    [Fact]
+    public void FromNullable_WithNull_IgnoresNullValueSettingAndReturnsGivenError()
+    {
+        var error = DomainError.NotFound("User.NotFound", "User not found.");
+
+        var result = Result<string>.FromNullable(null, error);
+
+        Assert.Equal(error, result.Error);
+    }
 
 }
 

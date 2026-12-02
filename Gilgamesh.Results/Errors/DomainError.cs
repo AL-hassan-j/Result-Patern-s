@@ -13,7 +13,7 @@ public sealed record DomainError(string Code, string Message, ErrorKind Kind)
     /// <summary>
     /// Represents no error (neutral / empty state).
     /// </summary>
-    public static readonly DomainError None = new(string.Empty, string.Empty, ErrorKind.Failure);
+    public static readonly DomainError None = new(string.Empty, string.Empty, ErrorKind.None);
 
 
     /// <summary>
@@ -73,6 +73,11 @@ public sealed record DomainError(string Code, string Message, ErrorKind Kind)
     /// <summary>
     /// Checks whether this error represents no error (<see cref="None"/>).
     /// </summary>
+    /// <remarks>
+    /// <see cref="DomainError"/> is a record, so equality is value-based (Code, Message, and Kind).
+    /// Any instance with an empty code, an empty message, and <see cref="ErrorKind.None"/>
+    /// is considered equal to <see cref="None"/>.
+    /// </remarks>
     public bool IsNone() => this == None;
 
 

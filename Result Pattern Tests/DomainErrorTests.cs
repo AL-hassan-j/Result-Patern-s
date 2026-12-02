@@ -26,13 +26,13 @@ public class DomainErrorTests
     /// Verifies that DomainError.None matches ErrorKind.Failure when checked via Is().
     /// </summary>
     [Fact]
-    public void None_WhenCheckedWithIsFailure_ReturnsTrue()
+    public void None_WhenCheckedWithIsNone_ReturnsTrue()
     {
         // Arrange
         var noneError = DomainError.None;
 
         // Act
-        var isFailure = noneError.Is(ErrorKind.Failure);
+        var isFailure = noneError.Is(ErrorKind.None);
 
         // Assert
         Assert.True(isFailure);

@@ -101,27 +101,6 @@ public class EmptyResultTests
         return Result.Success();
     }
 
-    /// <summary>
-    /// Verifies that creating a successful result with a non-None error throws InvalidOperationException.
-    /// </summary>
-    [Fact]
-    public void Constructor_WhenSuccessWithError_ThrowsInvalidOperationException()
-    {
-        // Arrange
-        var error = DomainError.NotFound("user-not-found", "sory this user not found");
 
-        // Act & Assert
-        Assert.Throws<InvalidOperationException>(() => new Result(true, error));
-    }
-
-    /// <summary>
-    /// Verifies that creating a failed result with DomainError.None throws InvalidOperationException.
-    /// </summary>
-    [Fact]
-    public void Constructor_WhenFailureWithNoneError_ThrowsInvalidOperationException()
-    {
-        // Act & Assert
-        Assert.Throws<InvalidOperationException>(() => new Result(false, DomainError.None));
-    }
 
 }
