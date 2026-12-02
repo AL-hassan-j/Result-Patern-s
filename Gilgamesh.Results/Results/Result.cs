@@ -6,8 +6,8 @@
 /// </summary>
 public sealed class Result : ResultBase
 {
-/// <param name="isSuccess"> Indicates whether the operation succeeded or failed.</param>
-/// <param name="error"> The error associated with the result, or <see cref="DomainError.None"/> on success.</param>
+    /// <param name="isSuccess"> Indicates whether the operation succeeded or failed.</param>
+    /// <param name="error"> The error associated with the result, or <see cref="DomainError.None"/> on success.</param>
     private Result(bool isSuccess, DomainError error) : base(isSuccess, error) {}
     /// <summary>
     /// Creates a successful result with no return value.

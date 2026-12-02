@@ -1,9 +1,7 @@
-﻿
+﻿namespace Result_Pattern_Tests;
 
-using Gilgamesh.Results.Results;
+using Gilgamesh.Results;
 using Gilgamesh.Results.Errors;
-
-namespace Result_Pattern_Tests;
 public class EmptyResultTests
 {
     /// <summary>
@@ -101,6 +99,6 @@ public class EmptyResultTests
         return Result.Success();
     }
 
-
-
+   
+ 
 }

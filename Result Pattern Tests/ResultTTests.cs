@@ -1,9 +1,9 @@
 ﻿namespace Result_Pattern_Tests;
 
 using Gilgamesh.Results.Errors;
-using Gilgamesh.Results.Results;
+using Gilgamesh.Results;
 
-
+[Collection("ResultTTests")]
 public class ResultTTests
 {
     /// <summary>
@@ -122,16 +122,20 @@ public class ResultTTests
         Assert.Throws<InvalidOperationException>(() => result.Value);
     }
 
+
     /// <summary>
-    /// Verifies that a successful result can hold a null value for nullable reference types.
+    /// Verifies that <see cref="Result{T}.FromNullable(T?, DomainError)"/> returns a successful result
+    /// containing the original value and <see cref="DomainError.None"/> when a non-null value is provided.
     /// </summary>
     [Fact]
     public void FromNullable_WithNonNullValueAndCustomError_ReturnsSuccess()
     {
+        // Arrange
+        const int num = 12;
 
         // Act
         var result = Result<int>.FromNullable(num, DomainError.NullValue);
-    
+
         // Assert
         Assert.True(result.IsSuccess);
         Assert.False(result.IsFailure);
@@ -170,7 +174,7 @@ public class ResultTTests
         var error = DomainError.NotFound("User.NotFound", "User not found.");
 
         var result = Result<string>.FromNullable(name, error);
-    
+
         Assert.True(result.IsFailure);
         Assert.Equal(error, result.Error);
     }

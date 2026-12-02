@@ -1,186 +1,180 @@
+# Gilgamesh.Results
 
-# English
+Gilgamesh.Results is a lightweight .NET library that represents operation outcomes with `Result` and `Result<T>` instead of using exceptions for expected domain failures.
 
-## Overview
-
-**Gilgamesh.Results** is a lightweight, reusable implementation of the Result Pattern for .NET applications. It represents successful operations, failed operations, returned values, and categorized domain or operation errors without using exceptions for expected failure cases.
-
-The library has no external runtime dependencies and targets:
-
-```xml
-<TargetFramework>net10.0</TargetFramework>
-```
-
-## Release Status
-
-**Gilgamesh.Results is currently moving from Alpha to Beta.** The test project currently contains 17 tests covering successful and failed results, value access, invalid result states, implicit conversions, and selected `DomainError` behavior. The API may still change before a stable release.
+The library targets `.NET 10.0`, has no external runtime dependencies, and includes support for categorized domain errors, null-value policies, value transformation through `Match`, and explicit state invariants.
 
 ## Installation
 
-Reference the project directly:
+Add a project reference until the package is published:
 
 ```xml
 <ProjectReference Include="path\to\Gilgamesh.Results.csproj" />
 ```
-
-Future NuGet package distribution may provide a package reference based on the project release configuration.
 
 ## Namespaces
 
 ```csharp
-using Gilgamesh.Results.Results;
+using Gilgamesh.Results;
 using Gilgamesh.Results.Errors;
+using Gilgamesh.Results.Configuration;
 ```
 
-## Types
+The core types are declared in `Gilgamesh.Results`; `DomainError` and `ErrorKind` are in `Gilgamesh.Results.Errors`, and the null-value configuration types are in `Gilgamesh.Results.Configuration`.
 
-| Type | Namespace | Purpose |
-|---|---|---|
-| `Result` | `Gilgamesh.Results.Results` | Represents an operation that does not return a value |
-| `Result<T>` | `Gilgamesh.Results.Results` | Represents an operation that returns a value of type `T` |
-| `ResultBase` | `Gilgamesh.Results.Results` | Shared abstract base type for results |
-| `DomainError` | `Gilgamesh.Results.Errors` | Represents a domain or operation error |
-| `ErrorKind` | `Gilgamesh.Results.Errors` | Categorizes an error |
+## Core API
 
----
+| Type | Purpose |
+|---|---|
+| `ResultBase` | Base state shared by all results |
+| `Result` | Outcome without a return value |
+| `Result<T>` | Outcome with a value of type `T` |
+| `DomainError` | Immutable, categorized operation error |
+| `ErrorKind` | General error category |
+| `ResultSettings` | Global startup-time null-value configuration |
+| `ResultOptions` | Configuration values used by `ResultSettings` |
+| `NullValueBehavior` | Policy for `null` values passed to `Success(T)` |
 
-## `ResultBase`
+## Result State
 
-`ResultBase` is the common abstract base for every result.
+Every result exposes:
 
 ```csharp
-public abstract class ResultBase
-{
-    public bool IsSuccess { get; }
-    public bool IsFailure { get; }
-    public DomainError Error { get; }
-}
+bool IsSuccess { get; }
+bool IsFailure { get; }
+DomainError Error { get; }
 ```
 
-The constructor enforces two invariants:
+Successful results contain `DomainError.None`. Failed results must contain a real error. These invariants are enforced by `ResultBase`.
 
-- A successful result cannot contain an error other than `DomainError.None`.
-- A failed result must contain a specific error.
+## Results Without a Value
 
-Violating either rule throws `InvalidOperationException`.
-
----
-
-## `Result`
-
-Use `Result` for operations that do not return a value, such as delete, update, or command operations.
-
-### Create success
+Use `Result` for operations such as delete, save, or send:
 
 ```csharp
-Result result = Result.Success();
-```
-
-### Create failure
-
-```csharp
-var error = DomainError.NotFound(
-    "Users.NotFound",
-    "The requested user was not found.");
-
-Result result = Result.Failure(error);
-```
-
-`DomainError` can also be converted implicitly to a failed `Result`:
-
-```csharp
-Result DeleteUser(Guid id)
+public Result DeleteUser(Guid id)
 {
     if (id == Guid.Empty)
         return DomainError.Validation(
             "Users.InvalidId",
             "The user ID is invalid.");
 
+    // Delete the user...
     return Result.Success();
 }
 ```
 
-### Members
-
-| Member | Type | Description |
-|---|---|---|
-| `Success()` | `Result` | Creates a successful result |
-| `Failure(error)` | `Result` | Creates a failed result |
-| Implicit `DomainError` conversion | `Result` | Converts an error into a failed result |
-| `IsSuccess` | `bool` | Indicates success |
-| `IsFailure` | `bool` | Indicates failure |
-| `Error` | `DomainError` | Contains the associated error |
-
----
-
-## `Result<T>`
-
-Use `Result<T>` when an operation should return a value of type `T` on success.
-
-### Create success with a value
+Create results explicitly:
 
 ```csharp
-var result = Result<int>.Success(42);
+Result success = Result.Success();
+Result failure = Result.Failure(
+    DomainError.NotFound("Users.NotFound", "The user was not found."));
+```
 
-if (result.IsSuccess)
+A `DomainError` can also be converted implicitly to a failed `Result`.
+
+## Results With a Value
+
+Use `Result<T>` when success produces a value:
+
+```csharp
+public Result<User> GetUser(Guid id)
 {
-    Console.WriteLine(result.Value);
+    if (id == Guid.Empty)
+        return DomainError.Validation("Users.InvalidId", "The user ID is invalid.");
+
+    User? user = FindUser(id);
+
+    return Result<User>.FromNullable(
+        user,
+        DomainError.NotFound("Users.NotFound", "The user was not found."));
 }
 ```
 
-A value can be converted implicitly to a successful result:
+Create values and failures explicitly:
 
 ```csharp
-Result<string> result = "User created";
-Console.WriteLine(result.Value);
+var success = Result<int>.Success(42);
+var failure = Result<User>.Failure(
+    DomainError.Unavailable("Users.ServiceUnavailable", "The user service is unavailable."));
 ```
 
-### Create failure
+Valid values can also use implicit conversion:
 
 ```csharp
-var result = Result<User>.Failure(
-    DomainError.NotFound(
-        "Users.NotFound",
-        "The user was not found."));
+Result<string> result = "Operation completed";
+
+string value = result.Value;
 ```
 
-Or use implicit conversion:
+Access `Value` only after checking success:
 
 ```csharp
-Result<User> result =
-    DomainError.NotFound(
-        "Users.NotFound",
-        "The user was not found.");
-```
-
-### Access the value
-
-```csharp
-T Value { get; }
-```
-
-`Value` returns the stored value only when `IsSuccess` is `true`. Reading it from a failed result throws `InvalidOperationException`.
-
-```csharp
-var result = Result<int>.Failure(DomainError.NullValue);
-
 if (result.IsFailure)
 {
     Console.WriteLine(result.Error.Message);
 }
 else
 {
-    int value = result.Value;
+    Console.WriteLine(result.Value);
 }
 ```
 
-Always verify `IsSuccess` before reading `Value`.
+Reading `Value` from a failed result throws `InvalidOperationException`.
 
----
+### FromNullable
 
-## `DomainError`
+`FromNullable` is useful when a lookup already returns `null` and you want to supply a specific failure:
 
-`DomainError` is an immutable record describing a domain or operation error.
+```csharp
+Result<User> result = Result<User>.FromNullable(
+    user,
+    DomainError.NotFound("Users.NotFound", "The user was not found."));
+```
+
+Unlike `Success(T)`, `FromNullable(T?, DomainError)` always uses the explicitly supplied error for a null value and does not consult the global null-value setting.
+
+## Match
+
+`Match` transforms either result state into an output value or executes an action:
+
+```csharp
+string message = result.Match(
+    onSuccess: value => $"Found: {value}",
+    onFailure: error => error.Message);
+```
+
+For a result without a value:
+
+```csharp
+int statusCode = deleteResult.Match(
+    onSuccess: () => 204,
+    onFailure: error => error.Kind switch
+    {
+        ErrorKind.NotFound => 404,
+        ErrorKind.Validation => 400,
+        ErrorKind.Conflict => 409,
+        ErrorKind.Unauthorized => 401,
+        ErrorKind.Forbidden => 403,
+        ErrorKind.Unavailable => 503,
+        _ => 500
+    });
+```
+
+Void overloads are also available:
+
+```csharp
+result.Match(
+    onSuccess: value => Console.WriteLine(value),
+    onFailure: error => Console.WriteLine(error.Message));
+```
+
+Both delegates are validated and cannot be `null`.
+
+## DomainError
+
+`DomainError` is an immutable record:
 
 ```csharp
 public sealed record DomainError(
@@ -188,789 +182,342 @@ public sealed record DomainError(
     string Message,
     ErrorKind Kind);
 ```
+
+Use the factory methods for common categories:
+
+```csharp
+DomainError.Failure("Orders.SaveFailed", "The order could not be saved.");
+DomainError.Validation("Orders.InvalidTotal", "The order total is invalid.");
+DomainError.NotFound("Orders.NotFound", "The order was not found.");
+DomainError.Conflict("Orders.AlreadySubmitted", "The order was already submitted.");
+DomainError.Unauthorized("Auth.Required", "Authentication is required.");
+DomainError.Forbidden("Orders.NoAccess", "The user cannot access this order.");
+DomainError.Unavailable("Orders.ServiceUnavailable", "The ordering service is unavailable.");
+```
+
+Special values:
+
+```csharp
+DomainError.None       // No error; used by successful results
+DomainError.NullValue  // General.NullValue / Validation
+```
+
+Use `Is(ErrorKind)` or compare `Kind` directly:
+
+```csharp
+if (error.Is(ErrorKind.NotFound))
+{
+    // Handle a missing resource.
+}
+```
+
+## ErrorKind
+
+| Value | Meaning |
+|---|---|
+| `None` | No error |
+| `Failure` | General or uncategorized failure |
+| `Validation` | Invalid input or violated condition |
+| `NotFound` | Resource or record was not found |
+| `Conflict` | Operation conflicts with existing state |
+| `Unauthorized` | Identity is missing or invalid |
+| `Forbidden` | Identity is valid but lacks permission |
+| `Unavailable` | External dependency or resource is unavailable |
+
+## Null-Value Configuration
+
+`Success(T)` has a startup-wide null-value policy. Configure it once, before the first result is created:
+
+```csharp
+ResultSettings.Configure(options =>
+{
+    options.NullValue = NullValueBehavior.ConvertToFailure;
+    options.NullValueError = DomainError.Validation(
+        "General.NullValue",
+        "A required value was null.");
+});
+```
+
+Supported policies:
+
+| Policy | Behavior |
+|---|---|
+| `Throw` | Default; throws `ArgumentNullException` |
+| `ConvertToFailure` | Returns a failed result using `ResultOptions.NullValueError` |
+| `Allow` | Returns a successful result that contains `null` |
+
+Configuration can only be applied once. Additional calls throw `InvalidOperationException`. `ResultSettings.Reset()` exists for tests and resets and unlocks the internal state.
+
+The following implicit conversions are affected by this policy:
+
+```csharp
+Result<string> result = null!;
+```
+
+## Implicit Conversions
+
+- `DomainError` implicitly converts to failed `Result`
+- `DomainError` implicitly converts to failed `Result<T>`
+- A non-null value can implicitly convert to successful `Result<T>`
+- Under `NullValueBehavior.Allow`, `null` can also implicitly convert to successful `Result<T>`; otherwise the configured policy applies
+
+## Complete API Reference
+
+### `ResultBase`
 
 | Member | Description |
 |---|---|
-| `Code` | Unique, machine-readable reason code |
-| `Message` | Human-readable error message |
-| `Kind` | General error classification |
+| `IsSuccess` | `true` when the operation succeeded |
+| `IsFailure` | `true` when the operation failed |
+| `Error` | `DomainError.None` on success, or the failure error |
 
-### No error
+`ResultBase` rejects a successful result that contains an error and rejects a failed result that contains `DomainError.None`.
 
-`DomainError.None` represents the absence of an error:
+### `Result`
 
-```csharp
-public static readonly DomainError None =
-    new(string.Empty, string.Empty, ErrorKind.Failure);
-```
-
-It is valid for successful results and invalid as the reason for a failed result.
-
-### Null value
-
-`DomainError.NullValue` represents a missing value:
-
-```csharp
-public static readonly DomainError NullValue =
-    new(
-        "General.NullValue",
-        "A null value was provided.",
-        ErrorKind.Validation);
-```
-
-Example:
-
-```csharp
-Result<User> CreateUser(User? user)
-{
-    if (user is null)
-        return DomainError.NullValue;
-
-    return user;
-}
-```
-
-### Error factories
-
-```csharp
-DomainError.Failure(code, message);
-DomainError.Validation(code, message);
-DomainError.NotFound(code, message);
-DomainError.Conflict(code, message);
-DomainError.Unauthorized(code, message);
-DomainError.Forbidden(code, message);
-DomainError.Unavailable(code, message);
-```
-
-Example:
-
-```csharp
-var error = DomainError.Conflict(
-    "Users.EmailExists",
-    "The email address is already in use.");
-
-if (error.Is(ErrorKind.Conflict))
-{
-    // Handle conflict
-}
-```
-
-### Error helpers
-
-```csharp
-bool matches = error.Is(ErrorKind.Validation);
-bool isEmpty = error.IsNone();
-```
-
-- `Is(...)` compares the error with an `ErrorKind`.
-- `IsNone()` checks whether the error is `DomainError.None`.
-
----
-
-## `ErrorKind`
-
-`ErrorKind` categorizes errors for consistent handling.
-
-```csharp
-public enum ErrorKind
-{
-    Failure = 0,
-    Validation = 1,
-    NotFound = 2,
-    Conflict = 3,
-    Unauthorized = 4,
-    Forbidden = 5,
-    Unavailable = 6
-}
-```
-
-| Value | Purpose |
+| Member | Description |
 |---|---|
-| `Failure` | General or uncategorized failure |
-| `Validation` | Invalid input or violated validation rule |
-| `NotFound` | Requested record or resource does not exist |
-| `Conflict` | Operation conflicts with existing state or data |
-| `Unauthorized` | Identity is missing or invalid |
-| `Forbidden` | Identity is valid but lacks required permission |
-| `Unavailable` | External service or resource is temporarily unavailable |
+| `Result.Success()` | Creates a successful result with no value |
+| `Result.Failure(error)` | Creates a failed result |
+| `Result.Match<TOut>(onSuccess, onFailure)` | Returns a value selected by the result state |
+| `Result.Match(onSuccess, onFailure)` | Executes an action selected by the result state |
+| `implicit operator Result(DomainError)` | Converts an error into a failed result |
 
-Example:
+### `Result<T>`
 
-```csharp
-void Handle(Result result)
-{
-    if (result.IsSuccess)
-        return;
-
-    switch (result.Error.Kind)
-    {
-        case ErrorKind.Validation:
-            // Show input errors
-            break;
-
-        case ErrorKind.NotFound:
-            // Show not found response
-            break;
-
-        case ErrorKind.Conflict:
-            // Handle conflicting state
-            break;
-
-        case ErrorKind.Unauthorized:
-            // Redirect to authentication
-            break;
-
-        case ErrorKind.Forbidden:
-            // Show insufficient permissions
-            break;
-
-        case ErrorKind.Unavailable:
-            // Suggest retry or fallback
-            break;
-
-        default:
-            // Handle general failure
-            break;
-    }
-}
-```
-
----
-
-## Complete Examples
-
-### Operation with a return value
-
-```csharp
-public sealed record User(Guid Id, string Name);
-
-public static class UserService
-{
-    public static Result<User> GetById(Guid id)
-    {
-        if (id == Guid.Empty)
-        {
-            return DomainError.Validation(
-                "Users.InvalidId",
-                "The user ID is invalid.");
-        }
-
-        if (!TryFindUser(id, out var user))
-        {
-            return DomainError.NotFound(
-                "Users.NotFound",
-                "The requested user was not found.");
-        }
-
-        return user;
-    }
-
-    private static bool TryFindUser(Guid id, out User? user)
-    {
-        user = new User(id, "Hassan");
-        return true;
-    }
-}
-```
-
-Usage:
-
-```csharp
-Result<User> result = UserService.GetById(Guid.NewGuid());
-
-if (result.IsSuccess)
-{
-    Console.WriteLine(result.Value.Name);
-}
-else
-{
-    Console.WriteLine($"{result.Error.Code}: {result.Error.Message}");
-}
-```
-
-### Operation without a return value
-
-```csharp
-public static Result DeleteUser(Guid id)
-{
-    if (id == Guid.Empty)
-    {
-        return DomainError.Validation(
-            "Users.InvalidId",
-            "The user ID is invalid.");
-    }
-
-    return Result.Success();
-}
-```
-
-Usage:
-
-```csharp
-Result result = DeleteUser(Guid.NewGuid());
-
-if (result.IsFailure)
-{
-    Console.WriteLine(result.Error.Message);
-}
-```
-
----
-
-## When to Use Each Type
-
-| Situation | Recommended type |
+| Member | Description |
 |---|---|
-| Success/failure operation without a value | `Result` |
-| Operation that returns a value on success | `Result<T>` |
-| Describing why an operation failed | `DomainError` |
-| Categorizing validation, resource, or permission errors | `ErrorKind` |
+| `Result<T>.Success(value)` | Creates a successful result or applies the null-value policy |
+| `Result<T>.Failure(error)` | Creates a failed result with no usable value |
+| `Result<T>.FromNullable(value, error)` | Converts `null` to an explicitly supplied failure |
+| `Value` | Returns the stored value or throws on failure |
+| `Result<T>.Match<TOut>(onSuccess, onFailure)` | Returns a value transformed from success or failure |
+| `Result<T>.Match(onSuccess, onFailure)` | Executes an action with the value or error |
+| `implicit operator Result<T>(T value)` | Converts a value into a successful result |
+| `implicit operator Result<T>(DomainError error)` | Converts an error into a failed result |
 
-## Usage Guidelines
+### `DomainError`
 
-1. Use stable and hierarchical error codes such as `Users.NotFound`.
-2. Keep messages clear and suitable for the target audience.
-3. Use `Validation` for invalid input or violated rules.
-4. Use `NotFound` when the requested resource does not exist.
-5. Use `Conflict` when the operation conflicts with existing state or data.
-6. Do not read `Value` unless `IsSuccess` is `true`.
-7. Never create a failed result with `DomainError.None`.
+| Member | Description |
+|---|---|
+| `Code` | Stable, machine-readable error identifier |
+| `Message` | Human-readable description |
+| `Kind` | The `ErrorKind` classification |
+| `Is(kind)` | Checks whether the error has a given kind |
+| `IsNone()` | Checks whether the error is `DomainError.None` |
 
-## Build
+The predefined factories create validation, lookup, conflict, authentication, authorization, availability, and general failures.
+
+### `ResultSettings`
+
+| Member | Description |
+|---|---|
+| `Configure(Action<ResultOptions>)` | Configures the result policy once at startup |
+| `Reset()` | Internal test-only reset that restores defaults and unlocks configuration |
+
+## State and Exception Behavior
+
+| Situation | Behavior |
+|---|---|
+| `Result.Success()` | Success with `DomainError.None` |
+| `Result.Failure(error)` | Failure containing the supplied error |
+| `Result.Failure(DomainError.None)` | Throws `InvalidOperationException` |
+| `Result<T>.Success(non-null value)` | Success containing the value |
+| `Result<T>.Success(null)` with `Throw` | Throws `ArgumentNullException` |
+| `Result<T>.Success(null)` with `ConvertToFailure` | Failure containing `NullValueError` |
+| `Result<T>.Success(null)` with `Allow` | Success containing `null` |
+| Access `Value` on a failed `Result<T>` | Throws `InvalidOperationException` |
+| `Match` with a `null` delegate | Throws `ArgumentNullException` |
+| Invalid enum value in null handling | Throws `ArgumentOutOfRangeException` |
+| Configure settings after the first result or once configured | Throws `InvalidOperationException` |
+
+## Test Report and Coverage
+
+The interactive HTML report is included in the repository:
+
+- [Gilgamesh-Results-Test-Report (1).html](Gilgamesh-Results-Test-Report%20(1).html)
+
+The report was generated on 2026-12-02 with the xUnit.net VSTest adapter and .NET 10.0.15.
+
+| Suite | Tests | Covered behavior |
+|---|---:|---|
+| `ResultMatchTests` | 11 | Generic and non-generic `Match`, value and action overloads, delegate validation |
+| `ResultTTests` | 10 executable cases | Value success/failure, implicit conversions, `FromNullable`, division example |
+| `ResultSettingsTests` | 7 | Default throwing, allow, convert-to-failure, reset, and repeated configuration |
+| `EmptyResultTests` | 5 | Non-generic success/failure and implicit `DomainError` conversion |
+| `DomainErrorTests` | 3 | `DomainError.None`, `IsNone`, `Is`, and `DomainError.NullValue` |
+
+Current result: **36/36 passed**, **0 failed**, **0 skipped**, and **0 errors**.
+
+The report should be regenerated after meaningful behavior changes. The TRX source and test project remain the authoritative execution records.
+
+## Build and Test
 
 ```powershell
-dotnet build
+dotnet build ".\Result Patern's.slnx"
+dotnet test ".\Result Pattern Tests\Gilgamesh.Results.Tests.csproj"
 ```
 
-## Testing
+## License
 
-The repository includes an xUnit test project. Run it from the repository root:
-
-```powershell
-dotnet test "Result Pattern Tests\Result Pattern Tests.csproj"
-```
-
-The latest test run passed all 17 tests, with 0 failures and 0 skipped tests. Coverage includes:
-
-- Successful and failed non-generic and generic results
-- Invalid non-generic result states
-- Accessing values in successful and failed generic results
-- Implicit conversions between results, values, and `DomainError`
-- `DomainError.None` and `DomainError.NullValue`
-
-## Author
-
-Hassan Jamal
-
-
-
-
-
-
-
-# Gilgamesh.Results
-
-> مكتبة خفيفة وقابلة لإعادة الاستخدام لتطبيق نمط `Result` في تطبيقات .NET، وإدارة عمليات النجاح والفشل من دون الاعتماد على الاستثناءات للحالات المتوقعة.
+See [LICENSE](LICENSE).
 
 ---
 
-## العربية
+# العربية
 
-### نظرة عامة
+## نظرة عامة
 
-تعمل **Gilgamesh.Results** على فصل حالة تنفيذ العملية عن تفاصيل نتيجتها:
+مكتبة **Gilgamesh.Results** خفيفة وتعمل على `.NET 10.0` لتصميم نتائج العمليات باستخدام `Result` و`Result<T>` بدلاً من الاعتماد على الاستثناءات لحالات الفشل المتوقعة.
 
-- نجاح عملية لا تُرجع قيمة.
-- نجاح عملية تُرجع قيمة من نوع معيّن.
-- فشل العملية مع خطأ منطقي أو تشغيلي موحّد.
-- تصنيف الخطأ لتحديد طريقة المعالجة وعرضه للمستخدم أو تحويله إلى حالة HTTP.
-
-المكتبة مصممة لتكون خفيفة، ولا تحتوي حاليًا على تبعيات خارجية. وهي تستهدف:
-
-```xml
-<TargetFramework>net10.0</TargetFramework>
-```
-
-### حالة الإصدار
-
-**المكتبة تنتقل حاليًا من Alpha إلى Beta.** يحتوي مشروع الاختبارات حاليًا على 17 اختبارًا تغطي نتائج النجاح والفشل، والوصول إلى القيمة، والحالات غير الصالحة، والتحويلات الضمنية، وبعض سلوكيات `DomainError`. قد تتغير الواجهة قبل الإصدار المستقر.
-
-### التثبيت
-
-يمكن تضمين المشروع مباشرةً من خلال مرجع مشروع:
-
-```xml
-<ProjectReference Include="path\to\Gilgamesh.Results.csproj" />
-```
-
-أو نسخ المكتبة إلى مشروع آخر والحصول على حزم NuGet مستقبلية عند توفرها.
-
-### المساحات الاسمية
+## المساحات الاسمية
 
 ```csharp
-using Gilgamesh.Results.Results;
+using Gilgamesh.Results;
 using Gilgamesh.Results.Errors;
+using Gilgamesh.Results.Configuration;
 ```
 
-تتضمن المكتبة الأنواع الأساسية التالية:
+- الأنواع الأساسية `Result` و`Result<T>` و`ResultBase` توجد في `Gilgamesh.Results`.
+- الأخطاء والتصنيفات توجد في `Gilgamesh.Results.Errors`.
+- إعدادات القيم الفارغة توجد في `Gilgamesh.Results.Configuration`.
 
-| النوع | المساحة الاسمية | الوصف |
-|---|---|---|
-| `Result` | `Gilgamesh.Results.Results` | نتيجة عملية لا تُرجع قيمة |
-| `Result<T>` | `Gilgamesh.Results.Results` | نتيجة عملية تُرجع قيمة من نوع `T` |
-| `ResultBase` | `Gilgamesh.Results.Results` | الأساس المجرد المشترك بين أنواع النتائج |
-| `DomainError` | `Gilgamesh.Results.Errors` | وصف موحّد للخطأ |
-| `ErrorKind` | `Gilgamesh.Results.Errors` | تصنيف نوع الخطأ |
-
----
-
-## `ResultBase`
-
-الفئة `ResultBase` هي الفئة الأساسية لكل النتائج وتتعرف على:
-
-- نجاح العملية من خلال `IsSuccess`.
-- فشل العملية من خلال `IsFailure`.
-- تفاصيل الخطأ من خلال `Error`.
+## إنشاء نتيجة من دون قيمة
 
 ```csharp
-public abstract class ResultBase
-{
-    public bool IsSuccess { get; }
-    public bool IsFailure { get; }
-    public DomainError Error { get; }
-}
+Result success = Result.Success();
+
+Result failure = Result.Failure(
+    DomainError.Validation("Users.InvalidId", "معرّف المستخدم غير صالح."));
 ```
 
-تفرض الفئة القواعد التالية:
-
-- لا يجوز أن تكون النتيجة ناجحة وتحمل خطأً مختلفًا عن `DomainError.None`.
-- لا يجوز أن تكون النتيجة فاشلة من دون تحديد خطأ.
-- عند خرق أي من القاعدتين، يرمي النوع استثناءً من نوع `InvalidOperationException`.
-
----
-
-## `Result`
-
-تمثل `Result` نتيجة عملية لا تُرجع قيمة؛ مثل الحذف أو التحديث أو تنفيذ أمر.
-
-### إنشاء نتيجة ناجحة
-
-```csharp
-Result result = Result.Success();
-
-if (result.IsSuccess)
-{
-    Console.WriteLine("تمت العملية بنجاح.");
-}
-```
-
-### إنشاء نتيجة فاشلة
-
-```csharp
-var error = DomainError.NotFound(
-    "Users.NotFound",
-    "المستخدم المطلوب غير موجود.");
-
-Result result = Result.Failure(error);
-
-if (result.IsFailure)
-{
-    Console.WriteLine(result.Error.Message);
-}
-```
-
-يمكن أيضًا تمرير `DomainError` ضمنيًا إلى `Result`:
+يمكن إرجاع `DomainError` مباشرة بسبب التحويل الضمني إلى `Result` فاشلة:
 
 ```csharp
 Result DeleteUser(Guid id)
 {
     if (id == Guid.Empty)
-    {
-        return DomainError.Validation(
-            "Users.InvalidId",
-            "معرّف المستخدم غير صالح.");
-    }
+        return DomainError.Validation("Users.InvalidId", "معرّف المستخدم غير صالح.");
 
     return Result.Success();
 }
 ```
 
-### الخواص والطرق
-
-| العضو | النوع | الوصف |
-|---|---|---|
-| `Success()` | `Result` | ينشئ نتيجة ناجحة |
-| `Failure(error)` | `Result` | ينشئ نتيجة فاشلة تحمل خطأً |
-| التحويل ضمني من `DomainError` | `Result` | يحوّل الخطأ إلى نتيجة فاشلة |
-| `IsSuccess` | `bool` | يحدد هل العملية ناجحة |
-| `IsFailure` | `bool` | يحدد هل العملية فاشلة |
-| `Error` | `DomainError` | يحمل تفاصيل الخطأ |
-
----
-
-## `Result<T>`
-
-تمثل `Result<T>` نتيجة عملية تُرجع قيمة من النوع `T` عند النجاح أو خطأً عند الفشل.
-
-### إنشاء نتيجة ناجحة بقيمة
+## إنشاء نتيجة بقيمة
 
 ```csharp
-var result = Result<int>.Success(42);
+var success = Result<int>.Success(42);
 
+var failure = Result<User>.Failure(
+    DomainError.NotFound("Users.NotFound", "المستخدم غير موجود."));
+
+Result<string> implicitResult = "تمت العملية";
+```
+
+يجب التحقق من الحالة قبل قراءة `Value`:
+
+```csharp
 if (result.IsSuccess)
-{
     Console.WriteLine(result.Value);
-}
-```
-
-يمكن أيضًا تحويل القيم ضمنيًا:
-
-```csharp
-Result<string> result = "تم إنشاء المستخدم";
-Console.WriteLine(result.Value);
-```
-
-### إنشاء نتيجة فاشلة
-
-```csharp
-var result = Result<User>.Failure(
-    DomainError.NotFound(
-        "Users.NotFound",
-        "لا يوجد مستخدم بهذا المعرّف."));
-```
-
-أو باستخدام التحويل ضمني:
-
-```csharp
-Result<User> result =
-    DomainError.NotFound(
-        "Users.NotFound",
-        "لا يوجد مستخدم بهذا المعرّف.");
-```
-
-### الوصول إلى القيمة
-
-توفر الخاصية `Value` القيمة فقط عند نجاح النتيجة:
-
-```csharp
-T Value { get; }
-```
-
-إذا حاولت قراءة `Value` من نتيجة فاشلة، سيرمي الرمز استثناءً من نوع `InvalidOperationException`.
-
-```csharp
-var result = Result<int>.Failure(DomainError.NullValue);
-
-if (result.IsFailure)
-{
-    Console.WriteLine(result.Error.Message);
-}
 else
+    Console.WriteLine(result.Error.Message);
+```
+
+قراءة `Value` من نتيجة فاشلة ترمي `InvalidOperationException`.
+
+## تحويل قيمة قابلة لأن تكون فارغة
+
+```csharp
+Result<User> result = Result<User>.FromNullable(
+    user,
+    DomainError.NotFound("Users.NotFound", "المستخدم غير موجود."));
+```
+
+هذه الدالة تستخدم الخطأ الممرر صراحةً ولا تعتمد على إعدادات القيم الفارغة العامة.
+
+## مطابقة النتيجة Match
+
+```csharp
+string output = result.Match(
+    onSuccess: value => $"القيمة: {value}",
+    onFailure: error => $"خطأ: {error.Message}");
+
+result.Match(
+    onSuccess: value => Console.WriteLine(value),
+    onFailure: error => Console.WriteLine(error.Message));
+```
+
+هناك أيضًا تحميلات مناسبة لـ`Result` من دون قيمة.
+
+## الأخطاء والتصنيفات
+
+```csharp
+var error = DomainError.NotFound(
+    "Users.NotFound",
+    "المستخدم غير موجود.");
+
+if (error.Is(ErrorKind.NotFound))
 {
-    int value = result.Value;
+    // معالجة عنصر غير موجود.
 }
 ```
 
-يُنصح دائمًا بالتحقق من `IsSuccess` قبل قراءة `Value`.
+تصنيفات `ErrorKind` المتاحة:
 
----
+- `None`
+- `Failure`
+- `Validation`
+- `NotFound`
+- `Conflict`
+- `Unauthorized`
+- `Forbidden`
+- `Unavailable`
 
-## `DomainError`
+## إعداد القيم الفارغة
 
-يمثل `DomainError` معلومات الخطأ الناتج عن تنفيذ عملية منطقية أو تشغيليّة.
-
-```csharp
-public sealed record DomainError(
-    string Code,
-    string Message,
-    ErrorKind Kind);
-```
-
-### الأجزاء
-
-| العضو | الوصف |
-|---|---|
-| `Code` | رمز فريد يصف سبب الخطأ، مثل `Users.NotFound` |
-| `Message` | رسالة بشرية توضح تفاصيل الخطأ |
-| `Kind` | التصنيف العام للخطأ |
-
-لا يزال سجل الأخطاء قابلًا للمقارنة كنوع `record`، ولذلك يمكن استخدامه عند المقارنة بحسب جميع عناصره.
-
-### الخطأ الفارغ
-
-يمثل `DomainError.None` عدم وجود خطأ ويُستخدم فقط مع النتائج الناجحة:
+يُضبط إعداد القيم الفارغة مرة واحدة عند بدء تشغيل التطبيق، وقبل إنشاء أي نتيجة:
 
 ```csharp
-public static readonly DomainError None =
-    new(string.Empty, string.Empty, ErrorKind.Failure);
-```
-
-لا يُعدّ `None` سببًا صالحًا لإنشاء نتيجة فاشلة.
-
-### خطأ القيمة الصفرية
-
-يوفر النوع خطأًا جاهزًا للقيم المرسلة من دون قيمة:
-
-```csharp
-public static readonly DomainError NullValue =
-    new(
+ResultSettings.Configure(options =>
+{
+    options.NullValue = NullValueBehavior.ConvertToFailure;
+    options.NullValueError = DomainError.Validation(
         "General.NullValue",
-        "A null value was provided.",
-        ErrorKind.Validation);
+        "القيمة المطلوبة فارغة.");
+});
 ```
 
-مثال:
+القيم المتاحة لـ`NullValueBehavior`:
 
-```csharp
-Result<User> CreateUser(User? user)
-{
-    if (user is null)
-        return DomainError.NullValue;
-
-    // تنفيذ العملية
-    return user;
-}
-```
-
-### إنشاء أنواع محددة من الأخطاء
-
-توفر المكتبة طرقًا ثابتة لإنشاء الأخطاء:
-
-```csharp
-DomainError.Failure(code, message);
-DomainError.Validation(code, message);
-DomainError.NotFound(code, message);
-DomainError.Conflict(code, message);
-DomainError.Unauthorized(code, message);
-DomainError.Forbidden(code, message);
-DomainError.Unavailable(code, message);
-```
-
-مثال كامل:
-
-```csharp
-var error = DomainError.Conflict(
-    "Users.EmailExists",
-    "البريد الإلكتروني مستخدم بالفعل.");
-
-if (error.Is(ErrorKind.Conflict))
-{
-    // معالجة التعارض
-}
-```
-
-### التحقق من نوع الخطأ
-
-```csharp
-bool matches = error.Is(ErrorKind.Validation);
-bool isEmpty = error.IsNone();
-```
-
-- `Is(...)` يقارن الخطأ مع تصنيف `ErrorKind`.
-- `IsNone()` يتحقق هل الخطأ هو `DomainError.None`.
-
----
-
-## `ErrorKind`
-
-يمثل `ErrorKind` تصنيفًا عامًا يساعد على معالجة الأخطاء بطرق مختلفة.
-
-```csharp
-public enum ErrorKind
-{
-    Failure = 0,
-    Validation = 1,
-    NotFound = 2,
-    Conflict = 3,
-    Unauthorized = 4,
-    Forbidden = 5,
-    Unavailable = 6
-}
-```
-
-### التصنيفات
-
-| القيمة | الاستخدام المقترح |
+| القيمة | السلوك |
 |---|---|
-| `Failure` | فشل عام أو غير مصنّف |
-| `Validation` | بيانات أو شروط إدخال غير صالحة |
-| `NotFound` | عدم وجود سجل أو مورد مطلوب |
-| `Conflict` | تعارض مع حالة أو بيانات موجودة |
-| `Unauthorized` | هوية غير مصادَق عليها أو غير صالحة |
-| `Forbidden` | هوية مصادَق عليها من دون صلاحية كافية |
-| `Unavailable` | مورد أو خدمة خارجية غير متاحة مؤقتًا |
+| `Throw` | الافتراضي؛ يرمي `ArgumentNullException` |
+| `ConvertToFailure` | يعيد نتيجة فاشلة باستخدام `NullValueError` |
+| `Allow` | يسمح بقيمة فارغة ويحتفظ بحالة نجاح |
 
-### مثال على معالجة التصنيف
+أي محاولة لإعادة تكوين الإعدادات بعد قفلها ترمي `InvalidOperationException`. دالة `Reset` موجودة للاختبارات لإعادة الحالة وفتح التكوين مجددًا.
 
-```csharp
-void Handle(Result result)
-{
-    if (result.IsSuccess)
-        return;
-
-    switch (result.Error.Kind)
-    {
-        case ErrorKind.Validation:
-            // عرض أخطاء الإدخال
-            break;
-
-        case ErrorKind.NotFound:
-            // إظهار أن المورد غير موجود
-            break;
-
-        case ErrorKind.Conflict:
-            // معالجة التعارض، مثل تكرار البيانات
-            break;
-
-        case ErrorKind.Unauthorized:
-            // طلب المصادقة أو تحديث جلسة الدخول
-            break;
-
-        case ErrorKind.Forbidden:
-            // رفض العملية لعدم وجود صلاحية
-            break;
-
-        case ErrorKind.Unavailable:
-            // اقتراح إعادة المحاولة أو استخدام بديل
-            break;
-
-        default:
-            // معالجة الفشل العام
-            break;
-    }
-}
-```
-
----
-
-## أمثلة متكاملة
-
-### عمليات ترجع قيمة
-
-```csharp
-public sealed record User(Guid Id, string Name);
-
-public static class UserService
-{
-    public static Result<User> GetById(Guid id)
-    {
-        if (id == Guid.Empty)
-        {
-            return DomainError.Validation(
-                "Users.InvalidId",
-                "معرّف المستخدم غير صالح.");
-        }
-
-        if (!TryFindUser(id, out var user))
-        {
-            return DomainError.NotFound(
-                "Users.NotFound",
-                "المستخدم المطلوب غير موجود.");
-        }
-
-        return user;
-    }
-
-    private static bool TryFindUser(Guid id, out User? user)
-    {
-        user = new User(id, "Hassan");
-        return true;
-    }
-}
-```
-
-الاستخدام:
-
-```csharp
-Result<User> result = UserService.GetById(Guid.NewGuid());
-
-if (result.IsSuccess)
-{
-    Console.WriteLine(result.Value.Name);
-}
-else
-{
-    Console.WriteLine($"{result.Error.Code}: {result.Error.Message}");
-}
-```
-
-### عمليات لا ترجع قيمة
-
-```csharp
-public static Result DeleteUser(Guid id)
-{
-    if (id == Guid.Empty)
-    {
-        return DomainError.Validation(
-            "Users.InvalidId",
-            "معرّف المستخدم غير صالح.");
-    }
-
-    // حذف المستخدم
-    return Result.Success();
-}
-```
-
-الاستخدام:
-
-```csharp
-Result result = DeleteUser(Guid.NewGuid());
-
-if (result.IsFailure)
-{
-    Console.WriteLine(result.Error.Message);
-}
-```
-
----
-
-## متى تستخدم كل نوع؟
-
-| الحالة | النوع المقترح |
-|---|---|
-| عملية نجاح/فشل فقط | `Result` |
-| عملية تُرجع كائنًا عند النجاح | `Result<T>` |
-| وصف سبب الفشل | `DomainError` |
-| تصنيف خطأ الإدخال أو المورد أو الصلاحية | `ErrorKind` |
-
----
-
-## إرشادات الاستخدام
-
-1. استخدم الرموز بشكل ثابت ومنظم، مثل `Users.NotFound`.
-2. اجعل رسائل الخطأ واضحة ومناسبة للجمهور المستهدف.
-3. استخدم `Validation` لأخطاء المدخلات قبل تنفيذ أي منطق عمل.
-4. استخدم `NotFound` عندما يكون المورد المطلوب غير موجود.
-5. استخدم `Conflict` عند تعارض العملية مع بيانات أو حالة موجودة.
-6. لا تقرأ `Value` إلا بعد التحقق من `IsSuccess`.
-7. لا تنشئ نتيجة فاشلة باستخدام `DomainError.None`.
-
----
-
-## البناء والتطوير
-
-يبنى المشروع باستخدام:
+## البناء والاختبارات
 
 ```powershell
-dotnet build
+dotnet build ".\Result Patern's.slnx"
+dotnet test ".\Result Pattern Tests\Gilgamesh.Results.Tests.csproj"
 ```
 
-يمتدح المشروع حاليًا بنجاح البناء ضمن بيئة هدف `net10.0`.
+### مرجع الاختبارات
 
-### الاختبارات
+تقرير HTML التفاعلي موجود داخل المستودع:
 
-يحتوي المستودع على مشروع اختبارات باستخدام xUnit. شغّله من مجلد المستودع الرئيسي:
+- [Gilgamesh-Results-Test-Report (1).html](Gilgamesh-Results-Test-Report%20(1).html)
 
-```powershell
-dotnet test "Result Pattern Tests\Result Pattern Tests.csproj"
-```
+نتيجة التشغيل الحالية:
 
-نجحت آخر عملية تشغيل لجميع الاختبارات الـ17، دون أي إخفاق أو اختبار متخطّى. وتشمل التغطية:
+| الصنف | عدد الاختبارات | التغطية |
+|---|---:|---|
+| `ResultMatchTests` | 11 | تحميلات `Match` والتحويلات والأفعال والتحقق من الـdelegates |
+| `ResultTTests` | 10 حالات تنفيذية | القيم الناجحة والفاشلة والتحويلات الضمنية و`FromNullable` |
+| `ResultSettingsTests` | 7 | القيم الفارغة وإعادة التهيئة ومنع التكوين المتكرر |
+| `EmptyResultTests` | 5 | نتائج من دون قيمة والتحويل الضمني للأخطاء |
+| `DomainErrorTests` | 3 | `DomainError.None` و`DomainError.NullValue` والتحقق من التصنيف |
 
-- نجاح وفشل النتائج العامة وغير العامة.
-- الحالات غير الصالحة للنتائج غير العامة.
-- قراءة القيم من النتائج العامة الناجحة والفاشلة.
-- التحويلات الضمنية بين النتائج والقيم و`DomainError`.
-- `DomainError.None` و`DomainError.NullValue`.
-
----
+المشروع اجتاز حاليًا 36 اختبارًا من 36، دون إخفاقات أو اختبارات متجاوزة أو أخطاء.

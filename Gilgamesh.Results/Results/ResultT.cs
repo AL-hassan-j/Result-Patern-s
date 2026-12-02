@@ -1,4 +1,4 @@
-
+﻿
 namespace Gilgamesh.Results;
 
 
