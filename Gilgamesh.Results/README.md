@@ -335,7 +335,7 @@ The predefined factories create validation, lookup, conflict, authentication, au
 
 The interactive HTML report is included in the repository:
 
-- [Gilgamesh-Results-Test-Report (1).html](Gilgamesh-Results-Test-Report%20(1).html)
+- [Result.html](../Result.html)
 
 The report was generated on 2026-12-02 with the xUnit.net VSTest adapter and .NET 10.0.15.
 
@@ -508,7 +508,7 @@ dotnet test ".\Result Pattern Tests\Gilgamesh.Results.Tests.csproj"
 
 تقرير HTML التفاعلي موجود داخل المستودع:
 
-- [Gilgamesh-Results-Test-Report (1).html](Gilgamesh-Results-Test-Report%20(1).html)
+- [Result.html](../Result.html)
 
 نتيجة التشغيل الحالية:
 
