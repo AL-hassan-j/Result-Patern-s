@@ -143,7 +143,7 @@ footer{margin-top:80px;padding-top:22px;border-top:1px solid var(--line);color:v
     Gilgamesh<small>.Results</small>
   </a>
   <span class="spacer"></span>
-  <span class="chip"><i></i>36 / 36 passed</span>
+  <span class="chip"><i></i>66 / 66 passed</span>
   <button class="btn" id="theme">Dark</button>
 </header>
 
@@ -155,6 +155,7 @@ footer{margin-top:80px;padding-top:22px;border-top:1px solid var(--line);color:v
   <a href="#resultt">Result&lt;T&gt;</a>
   <a href="#match">Match</a>
   <a href="#errors">DomainError</a>
+  <a href="#kinds">ErrorKind</a>
   <a href="#implicit">Implicit conversions</a>
   <a href="#nulls">Null policy</a>
   <h6>Reference</h6>
@@ -169,9 +170,9 @@ footer{margin-top:80px;padding-top:22px;border-top:1px solid var(--line);color:v
     <h1>Explicit results.<br><em>No exceptions</em> for<br>expected failures.</h1>
     <p class="lead">Gilgamesh.Results is a small .NET library for returning success or failure as a value.</p>
     <div class="stats">
-      <div class="stat"><b class="ok">36</b><span>tests passed · 0 failed</span></div>
-      <div class="stat"><b>5</b><span>test classes · 2 namespaces</span></div>
-      <div class="stat"><b>262 ms</b><span>sum of test durations</span></div>
+      <div class="stat"><b class="ok">66</b><span>tests passed · 0 failed</span></div>
+      <div class="stat"><b class="ok">100%</b><span>pass rate</span></div>
+      <div class="stat"><b>76 ms</b><span>total duration</span></div>
       <div class="stat"><b>.NET 10</b><span>xUnit 3.1.4 · 64-bit</span></div>
     </div>
   </div>
@@ -204,6 +205,29 @@ footer{margin-top:80px;padding-top:22px;border-top:1px solid var(--line);color:v
     <h2>DomainError</h2>
     <p>Stable, machine-readable codes with an <code>ErrorKind</code> you can map to HTTP or workflows.</p>
     <div id="c-errors"></div>
+  </section>
+
+  <section id="kinds">
+    <h2>ErrorKind</h2>
+    <p>Numeric values are stable and safe to use in a global error handler.</p>
+    <table class="tbl">
+      <thead><tr><th>Value</th><th>Kind</th><th>Meaning</th><th>Suggested HTTP</th></tr></thead>
+      <tbody>
+        <tr><td>0</td><td><code>None</code></td><td>No error</td><td>—</td></tr>
+        <tr><td>1</td><td><code>Failure</code></td><td>General failure</td><td>500</td></tr>
+        <tr><td>2</td><td><code>Validation</code></td><td>Invalid input</td><td>400</td></tr>
+        <tr><td>3</td><td><code>NotFound</code></td><td>Resource not found</td><td>404</td></tr>
+        <tr><td>4</td><td><code>Conflict</code></td><td>Duplicate or state conflict</td><td>409</td></tr>
+        <tr><td>5</td><td><code>Unauthorized</code></td><td>Missing or invalid authentication</td><td>401</td></tr>
+        <tr><td>6</td><td><code>Forbidden</code></td><td>Permission denied</td><td>403</td></tr>
+        <tr><td>7</td><td><code>Unavailable</code></td><td>Dependency unavailable</td><td>503</td></tr>
+        <tr><td>8</td><td><code>TooManyRequests</code></td><td>Rate limit exceeded</td><td>429</td></tr>
+        <tr><td>9</td><td><code>Timeout</code></td><td>Operation timed out</td><td>504</td></tr>
+        <tr><td>10</td><td><code>PayloadTooLarge</code></td><td>Body or file too large</td><td>413</td></tr>
+        <tr><td>11</td><td><code>UnsupportedMediaType</code></td><td>Unsupported content type</td><td>415</td></tr>
+        <tr><td>12</td><td><code>BusinessRule</code></td><td>Business rule broken</td><td>422</td></tr>
+      </tbody>
+    </table>
   </section>
 
   <section id="implicit">
@@ -252,7 +276,7 @@ footer{margin-top:80px;padding-top:22px;border-top:1px solid var(--line);color:v
 
   <section id="report">
     <h2>Test report</h2>
-    <p>Parsed from the VSTest TRX run on 2026-12-02 02:56 (+03:00) by <code>DESKTOP-1FA1T1P\AL_HASSAN</code>. Run ID <code>38e1e815-2c12-4ea1-8ccb-366bcee9cf8d</code>.</p>
+    <p>Latest run: 66 of 66 passed in 76 ms. The detailed list below is an earlier run of 36 tests, parsed from the VSTest TRX run on 2026-12-02 02:56 (+03:00) by <code>DESKTOP-1FA1T1P\AL_HASSAN</code>. Run ID <code>38e1e815-2c12-4ea1-8ccb-366bcee9cf8d</code>.</p>
     <div class="dist" id="dist"></div>
     <div class="legend" id="legend"></div>
     <div class="note" style="margin-top:18px">The 224 ms entry is the first test in the run. That is typically JIT and framework warm-up, not the code under test. Every other test finishes in under 6 ms.</div>
@@ -319,6 +343,17 @@ DomainError.Conflict("Email.Duplicate", "Email already exists.");
 DomainError.Unauthorized("Auth.Required", "Authentication is required.");
 DomainError.Forbidden("User.Permission", "Permission denied.");
 DomainError.Unavailable("Service.Down", "Dependency is unavailable.");
+DomainError.TooManyRequests("Requests.Limit", "Too many requests.");
+DomainError.Timeout("Service.Timeout", "The operation timed out.");
+DomainError.PayloadTooLarge("File.TooLarge", "The file is too large.");
+DomainError.UnsupportedMediaType("File.Type", "Unsupported file type.");
+DomainError.BusinessRule("Post.Locked", "The post cannot be edited.");
+
+// Field errors, default code: General.Validation
+DomainError.Validation(new Dictionary<string, string[]>
+{
+    ["Email"] = ["Email is invalid."]
+});
 
 if (error.Is(ErrorKind.NotFound))
     Console.WriteLine("Missing resource");`,
@@ -350,7 +385,12 @@ http:`int GetStatusCode(DomainError error)
         ErrorKind.Forbidden    => 403,
         ErrorKind.NotFound     => 404,
         ErrorKind.Conflict     => 409,
-        ErrorKind.Unavailable  => 503,
+        ErrorKind.PayloadTooLarge      => 413,
+        ErrorKind.UnsupportedMediaType => 415,
+        ErrorKind.BusinessRule         => 422,
+        ErrorKind.TooManyRequests      => 429,
+        ErrorKind.Unavailable          => 503,
+        ErrorKind.Timeout              => 504,
         _                      => 500
     };
 }
