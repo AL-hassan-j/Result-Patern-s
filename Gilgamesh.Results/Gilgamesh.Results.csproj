@@ -10,6 +10,8 @@
 		<Authors>Hassan Jamal</Authors>
 		<Description>Lightweight Result Pattern library for .NET operations and domain errors.</Description>
 	</PropertyGroup>
-
+	<ItemGroup>
+		<InternalsVisibleTo Include="Gilgamesh.Results.Tests" />
+	</ItemGroup>
 
 </Project>

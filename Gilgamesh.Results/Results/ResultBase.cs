@@ -1,5 +1,4 @@
-﻿
-namespace Gilgamesh.Results.Results;
+﻿namespace Gilgamesh.Results;
 
 
 /// <summary>
@@ -19,6 +18,7 @@ public abstract class ResultBase
     /// </exception>
     protected ResultBase(bool isSuccess, DomainError error)
     {
+        ArgumentNullException.ThrowIfNull(error);
 
         if (isSuccess && error != DomainError.None)
             throw new InvalidOperationException("A successful result cannot contain an error.");

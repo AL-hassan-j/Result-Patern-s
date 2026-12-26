@@ -1,43 +1,32 @@
 ﻿namespace Gilgamesh.Results.Errors;
 
-/// <summary>
-/// يحدد تصنيف الخطأ لتسهيل فهمه ومعالجته (مثل تحويله إلى رمز حالة مناسب).
-/// Specifies the error category to simplify handling and mapping (e.g., to status codes).
-/// </summary>
+/// <summary>Error category. Numeric values are a public contract: never change or reuse them.</summary>
 public enum ErrorKind
 {
-    /// <summary>
-    /// General or uncategorized failure; used as a fallback when an error does not fit a more specific category such as validation, not found, or conflict.
-    /// </summary>
-    Failure = 0,
-
-    /// <summary>
-    /// Input, condition, or validation rule error; used when provided data is missing, invalid, or violates required constraints.
-    /// </summary>
-    Validation = 1,
-
-    /// <summary>
-    /// Requested item, record, or resource not found; used when an entity cannot be located by the given identifier or criteria.
-    /// </summary>
-    NotFound = 2,
-
-    /// <summary>
-    /// Conflict with existing state or data; used for cases such as duplicate email or an operation conflicting with the resource's current state.
-    /// </summary>
-    Conflict = 3,
-
-    /// <summary>
-    /// Unauthenticated; used when the caller's identity is unknown, missing, or invalid (such as missing or expired authentication credentials).
-    /// </summary>
-    Unauthorized = 4,
-
-    /// <summary>
-    /// Forbidden; used when the caller is authenticated but lacks the required permission or role to perform the requested operation.
-    /// </summary>
-    Forbidden = 5,
-
-    /// <summary>
-    /// External service, resource, or dependency currently unavailable; used when a downstream service, database, or resource cannot be reached temporarily.
-    /// </summary>
-    Unavailable = 6
+    /// <summary>No error.</summary>
+    None = 0,
+    /// <summary>General or uncategorized failure (500).</summary>
+    Failure = 1,
+    /// <summary>Missing or invalid input (400).</summary>
+    Validation = 2,
+    /// <summary>Resource not found (404).</summary>
+    NotFound = 3,
+    /// <summary>Duplicate or conflicting state (409).</summary>
+    Conflict = 4,
+    /// <summary>Missing or invalid authentication (401).</summary>
+    Unauthorized = 5,
+    /// <summary>Authenticated but not permitted (403).</summary>
+    Forbidden = 6,
+    /// <summary>Service or dependency unavailable (503).</summary>
+    Unavailable = 7,
+    /// <summary>Rate limit exceeded (429).</summary>
+    TooManyRequests = 8,
+    /// <summary>The operation timed out (504).</summary>
+    Timeout = 9,
+    /// <summary>Request body or file too large (413).</summary>
+    PayloadTooLarge = 10,
+    /// <summary>Unsupported content or file type (415).</summary>
+    UnsupportedMediaType = 11,
+    /// <summary>Valid input that breaks a business rule (422).</summary>
+    BusinessRule = 12,
 }
