@@ -171,9 +171,9 @@ footer{margin-top:80px;padding-top:22px;border-top:1px solid var(--line);color:v
     <p class="lead">Gilgamesh.Results is a small .NET library for returning success or failure as a value.</p>
     <div class="stats">
       <div class="stat"><b class="ok">66</b><span>tests passed · 0 failed</span></div>
-      <div class="stat"><b class="ok">100%</b><span>pass rate</span></div>
-      <div class="stat"><b>76 ms</b><span>total duration</span></div>
-      <div class="stat"><b>.NET 10</b><span>xUnit 3.1.4 · 64-bit</span></div>
+      <div class="stat"><b>5</b><span>test classes · 2 namespaces</span></div>
+      <div class="stat"><b>34.7 ms</b><span>sum of test durations</span></div>
+      <div class="stat"><b>.NET 10</b><span>xUnit adapter 3.1.4 · 64-bit</span></div>
     </div>
   </div>
 
@@ -276,10 +276,10 @@ footer{margin-top:80px;padding-top:22px;border-top:1px solid var(--line);color:v
 
   <section id="report">
     <h2>Test report</h2>
-    <p>Latest run: 66 of 66 passed in 76 ms. The detailed list below is an earlier run of 36 tests, parsed from the VSTest TRX run on 2026-12-02 02:56 (+03:00) by <code>DESKTOP-1FA1T1P\AL_HASSAN</code>. Run ID <code>38e1e815-2c12-4ea1-8ccb-366bcee9cf8d</code>.</p>
+    <p>Parsed from the VSTest TRX run on 2026-12-26 07:57 (+03:00) by <code>DESKTOP-1FA1T1P\AL_HASSAN</code>. Run ID <code>8b1416b2-5e14-42ab-99d5-2dd9a4b35ba4</code>.</p>
     <div class="dist" id="dist"></div>
     <div class="legend" id="legend"></div>
-    <div class="note" style="margin-top:18px">The 224 ms entry is the first test in the run. That is typically JIT and framework warm-up, not the code under test. Every other test finishes in under 6 ms.</div>
+    <div class="note" style="margin-top:18px">All 66 tests passed. The slowest one took 7.4 ms.</div>
     <div class="tools">
       <input id="q" placeholder="Search tests, classes or parameters…" />
       <select id="sort">
@@ -453,42 +453,72 @@ document.querySelectorAll('main section').forEach(s=>io.observe(s));
 
 /* ---------- test data ---------- */
 const T=[
-["Result_Pattern_Tests","ResultMatchTests","Match_Generic_WhenSuccess_InvokesOnSuccessAndReturnsTransformedValue",223.9757],
-["Result_Pattern_Tests","ResultMatchTests","Match_Generic_WhenFailure_InvokesOnFailureAndReturnsErrorValue",1.0279],
-["Result_Pattern_Tests","ResultMatchTests","Match_Generic_WhenOnSuccessIsNull_ThrowsArgumentNullException",0.6521],
-["Result_Pattern_Tests","ResultMatchTests","Match_Generic_WhenOnFailureIsNull_ThrowsArgumentNullException",0.3671],
-["Result_Pattern_Tests","ResultMatchTests","Match_GenericVoid_WhenSuccess_ExecutesOnSuccessOnly",0.3628],
-["Result_Pattern_Tests","ResultMatchTests","Match_GenericVoid_WhenFailure_ExecutesOnFailureOnly",5.1340],
-["Result_Pattern_Tests","ResultMatchTests","Match_GenericVoid_WhenDelegatesAreNull_ThrowsArgumentNullException",2.0762],
-["Result_Pattern_Tests","ResultMatchTests","Match_NonGeneric_WhenSuccess_InvokesOnSuccess",0.7288],
-["Result_Pattern_Tests","ResultMatchTests","Match_NonGeneric_WhenFailure_InvokesOnFailure",0.4366],
-["Result_Pattern_Tests","ResultMatchTests","Match_NonGeneric_WhenDelegatesAreNull_ThrowsArgumentNullException",1.2261],
-["Result_Pattern_Tests","ResultMatchTests","Match_NonGenericVoid_WhenSuccessAndFailure_ExecutesExpectedAction",0.7321],
-["Result_Pattern_Tests","ResultTTests","Success_WithValidValue_ShouldReturnSuccessWithExpectedValueAndNoError",0.6238],
-["Result_Pattern_Tests","ResultTTests","Failure_WithError_ShoukdReturnFailureWithExpectedErrorAndThrowOnValueAccess",0.7382],
-["Result_Pattern_Tests","ResultTTests","ImplicitOperator_WithValidValue_ShouldReturnSuccessWithExpectedValueAndNoError",0.4705],
-["Result_Pattern_Tests","ResultTTests","ImplicitOperator_WithDomainError_ShouldReturnFailureWithExpectedError",1.4989],
-["Result_Pattern_Tests","ResultTTests","FromNullable_WithNonNullValueAndCustomError_ReturnsSuccess",0.4526],
-["Result_Pattern_Tests","ResultTTests","FromNullable_WithNullReference_ReturnsFailureWithCustomError",0.4096],
-["Result_Pattern_Tests","ResultTTests","FromNullable_WithNullValueAndCustomError_ReturnsFailureWithCustomError",1.0944],
-["Result_Pattern_Tests","ResultTTests","FromNullable_WithNull_IgnoresNullValueSettingAndReturnsGivenError",0.6240],
-["Result_Pattern_Tests","ResultTTests","Divid_WithInputs_ShouldReturnExpectedResultStateAndValue",5.5014,"a: 10, b: 2, expectedValue: 5, expectedSuccess: True"],
-["Result_Pattern_Tests","ResultTTests","Divid_WithInputs_ShouldReturnExpectedResultStateAndValue",5.3900,"a: 10, b: 0, expectedValue: 0, expectedSuccess: False"],
-["Result_Pattern_Settings_Tests","ResultSettingsTests","Success_WithNull_ByDefault_ShouldThrow",0.5550],
-["Result_Pattern_Settings_Tests","ResultSettingsTests","Success_WithNull_Allow_ShouldSucceedWithNullValue",0.3482],
-["Result_Pattern_Settings_Tests","ResultSettingsTests","Success_WithNullableIntNull_Allow_ReturnsSuccessWithNullValue",0.8908],
-["Result_Pattern_Settings_Tests","ResultSettingsTests","Success_WithNull_ConvertToFailure_ShouldReturnFailure",0.4034],
-["Result_Pattern_Settings_Tests","ResultSettingsTests","Success_WithNullableIntNull_ConvertToFailure_ReturnsFailureAndThrowsOnValueAccess",3.3635],
-["Result_Pattern_Settings_Tests","ResultSettingsTests","NullValueBehavior_SwitchingBetweenModesWithReset_BehavesAsExpected",1.8833],
-["Result_Pattern_Settings_Tests","ResultSettingsTests","Configure_CalledTwice_ShouldThrow",0.7138],
-["Result_Pattern_Tests","EmptyResultTests","Success_WhenCalled_ReturnsSuccessWithNoError",0.3908],
-["Result_Pattern_Tests","EmptyResultTests","Failure_WhenDomainErrorProvided_ReturnsFailureWithExpectedError",0.3156],
-["Result_Pattern_Tests","EmptyResultTests","ImplicitConversion_FromDomainError_ReturnsFailureWithExpectedError",0.2784],
-["Result_Pattern_Tests","EmptyResultTests","UpdateData_WhenEmailMatches_ReturnsSuccessWithNoError",1.0251,'email: "abdul.hassan.jamal.abdul.hassan@gmail.com"'],
-["Result_Pattern_Tests","EmptyResultTests","UpdateData_WhenEmailDoesNotMatch_ReturnsFailureWithExpectedError",1.3963,'email: "email@gmail.com"'],
-["Result_Pattern_Tests","DomainErrorTests","NullValue_WhenAccessed_HasExpectedCodeMessageAndValidationKind",0.4494],
-["Result_Pattern_Tests","DomainErrorTests","None_WhenAccessed_IsNoneReturnsTrue",0.1618],
-["Result_Pattern_Tests","DomainErrorTests","None_WhenCheckedWithIsNone_ReturnsTrue",0.9537]
+["Result_Pattern_Tests", "ResultMatchTests", "Match_Generic_WhenSuccess_InvokesOnSuccessAndReturnsTransformedValue", 1.5306],
+["Result_Pattern_Tests", "ResultMatchTests", "Match_GenericVoid_WhenDelegatesAreNull_ThrowsArgumentNullException", 1.1136],
+["Result_Pattern_Tests", "ResultMatchTests", "Match_NonGeneric_WhenSuccess_InvokesOnSuccess", 0.3673],
+["Result_Pattern_Tests", "ResultMatchTests", "Match_Generic_WhenFailure_InvokesOnFailureAndReturnsErrorValue", 0.3561],
+["Result_Pattern_Tests", "ResultMatchTests", "Match_NonGeneric_WhenFailure_InvokesOnFailure", 0.274],
+["Result_Pattern_Tests", "ResultMatchTests", "Match_Generic_WhenOnSuccessIsNull_ThrowsArgumentNullException", 0.4559],
+["Result_Pattern_Tests", "ResultMatchTests", "Match_Generic_WhenOnFailureIsNull_ThrowsArgumentNullException", 0.3037],
+["Result_Pattern_Tests", "ResultMatchTests", "Match_GenericVoid_WhenFailure_ExecutesOnFailureOnly", 0.3002],
+["Result_Pattern_Tests", "ResultMatchTests", "Match_NonGeneric_WhenDelegatesAreNull_ThrowsArgumentNullException", 0.8662],
+["Result_Pattern_Tests", "ResultMatchTests", "Match_NonGenericVoid_WhenSuccessAndFailure_ExecutesExpectedAction", 0.3463],
+["Result_Pattern_Tests", "ResultMatchTests", "Match_GenericVoid_WhenSuccess_ExecutesOnSuccessOnly", 0.2562],
+["Result_Pattern_Tests", "ResultTTests", "Match_WhenFailedWithValidationErrors_ShouldInvokeOnFailureWithErrors", 0.7741],
+["Result_Pattern_Tests", "ResultTTests", "FromNullable_WithNull_IgnoresNullValueSettingAndReturnsGivenError", 0.1783],
+["Result_Pattern_Tests", "ResultTTests", "Failure_WithEmptyDictionary_ShouldThrowArgumentException", 0.2384],
+["Result_Pattern_Tests", "ResultTTests", "Failure_WithNullDictionary_ShouldThrowArgumentNullException", 0.1763],
+["Result_Pattern_Tests", "ResultTTests", "Divid_WithInputs_ShouldReturnExpectedResultStateAndValue", 0.4557, "a: 10, b: 0, expectedValue: 0, expectedSuccess: False"],
+["Result_Pattern_Tests", "ResultTTests", "Divid_WithInputs_ShouldReturnExpectedResultStateAndValue", 0.3372, "a: 10, b: 2, expectedValue: 5, expectedSuccess: True"],
+["Result_Pattern_Tests", "ResultTTests", "Success_WithValidValue_ShouldReturnSuccessWithExpectedValueAndNoError", 0.1134],
+["Result_Pattern_Tests", "ResultTTests", "Failure_WithDictionaryErrors_ShouldReturnValidationFailureWithErrors", 2.4453],
+["Result_Pattern_Tests", "ResultTTests", "FromNullable_WithNullValueAndCustomError_ReturnsFailureWithCustomError", 0.1877],
+["Result_Pattern_Tests", "ResultTTests", "ImplicitOperator_WithDomainError_ShouldReturnFailureWithExpectedError", 0.3136],
+["Result_Pattern_Tests", "ResultTTests", "FromNullable_WithNullReference_ReturnsFailureWithCustomError", 0.1384],
+["Result_Pattern_Tests", "ResultTTests", "ImplicitOperator_WithValidValue_ShouldReturnSuccessWithExpectedValueAndNoError", 0.1752],
+["Result_Pattern_Tests", "ResultTTests", "Failure_WithError_ShoukdReturnFailureWithExpectedErrorAndThrowOnValueAccess", 0.3097],
+["Result_Pattern_Tests", "ResultTTests", "FromNullable_WithNonNullValueAndCustomError_ReturnsSuccess", 0.2191],
+["Result_Pattern_Settings_Tests", "ResultSettingsTests", "Success_WithNullableIntNull_ConvertToFailure_ReturnsFailureAndThrowsOnValueAccess", 1.4547],
+["Result_Pattern_Settings_Tests", "ResultSettingsTests", "Success_WithNullableIntNull_Allow_ReturnsSuccessWithNullValue", 0.2941],
+["Result_Pattern_Settings_Tests", "ResultSettingsTests", "NullValueBehavior_SwitchingBetweenModesWithReset_BehavesAsExpected", 0.7076],
+["Result_Pattern_Settings_Tests", "ResultSettingsTests", "Configure_CalledTwice_ShouldThrow", 0.275],
+["Result_Pattern_Settings_Tests", "ResultSettingsTests", "Success_WithNull_Allow_ShouldSucceedWithNullValue", 0.1558],
+["Result_Pattern_Settings_Tests", "ResultSettingsTests", "Success_WithNull_ByDefault_ShouldThrow", 0.1543],
+["Result_Pattern_Settings_Tests", "ResultSettingsTests", "Success_WithNull_ConvertToFailure_ShouldReturnFailure", 0.1579],
+["Result_Pattern_Tests", "EmptyResultTests", "UpdateData_WhenEmailMatches_ReturnsSuccessWithNoError", 7.3816, "email: \"abdul.hassan.jamal.abdul.hassan@gmail.com\""],
+["Result_Pattern_Tests", "EmptyResultTests", "Failure_WhenDomainErrorProvided_ReturnsFailureWithExpectedError", 0.5573],
+["Result_Pattern_Tests", "EmptyResultTests", "UpdateData_WhenEmailDoesNotMatch_ReturnsFailureWithExpectedError", 0.4643, "email: \"email@gmail.com\""],
+["Result_Pattern_Tests", "EmptyResultTests", "Success_WhenCalled_ReturnsSuccessWithNoError", 0.1067],
+["Result_Pattern_Tests", "EmptyResultTests", "ImplicitConversion_FromDomainError_ReturnsFailureWithExpectedError", 0.0997],
+["Result_Pattern_Tests", "DomainErrorTests", "ErrorKind_NumericValue_ShouldStayStable", 2.6066, "kind: Failure, expected: 1"],
+["Result_Pattern_Tests", "DomainErrorTests", "ErrorKind_NumericValue_ShouldStayStable", 0.282, "kind: Validation, expected: 2"],
+["Result_Pattern_Tests", "DomainErrorTests", "ErrorKind_NumericValue_ShouldStayStable", 0.0056, "kind: UnsupportedMediaType, expected: 11"],
+["Result_Pattern_Tests", "DomainErrorTests", "ErrorKind_NumericValue_ShouldStayStable", 0.0026, "kind: Conflict, expected: 4"],
+["Result_Pattern_Tests", "DomainErrorTests", "ErrorKind_NumericValue_ShouldStayStable", 0.0025, "kind: Timeout, expected: 9"],
+["Result_Pattern_Tests", "DomainErrorTests", "ErrorKind_NumericValue_ShouldStayStable", 0.0064, "kind: BusinessRule, expected: 12"],
+["Result_Pattern_Tests", "DomainErrorTests", "ErrorKind_NumericValue_ShouldStayStable", 0.0024, "kind: None, expected: 0"],
+["Result_Pattern_Tests", "DomainErrorTests", "ErrorKind_NumericValue_ShouldStayStable", 0.0026, "kind: TooManyRequests, expected: 8"],
+["Result_Pattern_Tests", "DomainErrorTests", "ErrorKind_NumericValue_ShouldStayStable", 0.0024, "kind: Unavailable, expected: 7"],
+["Result_Pattern_Tests", "DomainErrorTests", "ErrorKind_NumericValue_ShouldStayStable", 0.0023, "kind: PayloadTooLarge, expected: 10"],
+["Result_Pattern_Tests", "DomainErrorTests", "ErrorKind_NumericValue_ShouldStayStable", 0.0022, "kind: Unauthorized, expected: 5"],
+["Result_Pattern_Tests", "DomainErrorTests", "ErrorKind_NumericValue_ShouldStayStable", 0.0023, "kind: NotFound, expected: 3"],
+["Result_Pattern_Tests", "DomainErrorTests", "ErrorKind_NumericValue_ShouldStayStable", 0.002, "kind: Forbidden, expected: 6"],
+["Result_Pattern_Tests", "DomainErrorTests", "Factory_ForEachKind_ShouldSetKindCodeAndMessage", 3.1251, "kind: Conflict"],
+["Result_Pattern_Tests", "DomainErrorTests", "Factory_ForEachKind_ShouldSetKindCodeAndMessage", 0.1751, "kind: NotFound"],
+["Result_Pattern_Tests", "DomainErrorTests", "Factory_ForEachKind_ShouldSetKindCodeAndMessage", 0.0716, "kind: Unavailable"],
+["Result_Pattern_Tests", "DomainErrorTests", "Factory_ForEachKind_ShouldSetKindCodeAndMessage", 0.0669, "kind: Unauthorized"],
+["Result_Pattern_Tests", "DomainErrorTests", "Factory_ForEachKind_ShouldSetKindCodeAndMessage", 0.0628, "kind: PayloadTooLarge"],
+["Result_Pattern_Tests", "DomainErrorTests", "Factory_ForEachKind_ShouldSetKindCodeAndMessage", 0.0604, "kind: TooManyRequests"],
+["Result_Pattern_Tests", "DomainErrorTests", "Factory_ForEachKind_ShouldSetKindCodeAndMessage", 0.06, "kind: UnsupportedMediaType"],
+["Result_Pattern_Tests", "DomainErrorTests", "Factory_ForEachKind_ShouldSetKindCodeAndMessage", 0.0649, "kind: Forbidden"],
+["Result_Pattern_Tests", "DomainErrorTests", "Factory_ForEachKind_ShouldSetKindCodeAndMessage", 0.0798, "kind: Validation"],
+["Result_Pattern_Tests", "DomainErrorTests", "Factory_ForEachKind_ShouldSetKindCodeAndMessage", 0.0595, "kind: BusinessRule"],
+["Result_Pattern_Tests", "DomainErrorTests", "Factory_ForEachKind_ShouldSetKindCodeAndMessage", 0.0721, "kind: Failure"],
+["Result_Pattern_Tests", "DomainErrorTests", "Factory_ForEachKind_ShouldSetKindCodeAndMessage", 0.0703, "kind: Timeout"],
+["Result_Pattern_Tests", "DomainErrorTests", "Match_NonGeneric_ShouldInvokeTheCorrectBranch", 2.7238, "success: True"],
+["Result_Pattern_Tests", "DomainErrorTests", "Match_NonGeneric_ShouldInvokeTheCorrectBranch", 0.2258, "success: False"],
+["Result_Pattern_Tests", "DomainErrorTests", "ValidationDictionary_DefaultCode_ShouldBeGeneralValidation", 0.5509],
+["Result_Pattern_Tests", "DomainErrorTests", "Failure_WithNoneError_ShouldThrowInvalidOperationException", 0.2915]
 ].map(([ns,cls,name,ms,params])=>({ns,cls,name,ms,params}));
 
 const classes=[...new Set(T.map(t=>t.cls))];
