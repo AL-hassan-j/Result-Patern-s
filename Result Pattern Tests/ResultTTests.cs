@@ -193,5 +193,82 @@ public class ResultTTests
         Assert.Equal(error, result.Error);
     }
 
+    /// <summary>
+    /// Verifies that <see cref="Result{T}.Failure(IDictionary{string, string[]}, string, string)"/>
+    /// returns a failed validation result populated with field-specific error messages
+    /// and throws when accessing <see cref="Result{T}.Value"/>.
+    /// </summary>
+    [Fact]
+    public void Failure_WithDictionaryErrors_ShouldReturnValidationFailureWithErrors()
+    {
+        // Arrange
+        var errors = new Dictionary<string, string[]>
+        {
+            ["Email"] = ["البريد الإلكتروني غير صالح."],
+            ["Password"] = ["كلمة المرور قصيرة.", "يجب أن تحتوي على رمز."]
+        };
+
+        // Act
+        var result = Result<string>.Failure(errors);
+
+        // Assert
+        Assert.False(result.IsSuccess);
+        Assert.Throws<InvalidOperationException>(() => _ = result.Value);
+        Assert.Equal(ErrorKind.Validation, result.Error.Kind);
+        Assert.NotNull(result.Error.Errors);
+        Assert.Equal(2, result.Error.Errors.Count);
+        Assert.Contains("البريد الإلكتروني غير صالح.", result.Error.Errors["Email"]);
+        Assert.Equal(2, result.Error.Errors["Password"].Length);
+    }
+
+    /// <summary>
+    /// Verifies that passing an empty dictionary to <see cref="Result{T}.Failure(IDictionary{string, string[]}, string, string)"/>
+    /// throws an <see cref="ArgumentException"/>.
+    /// </summary>
+    [Fact]
+    public void Failure_WithEmptyDictionary_ShouldThrowArgumentException()
+    {
+        // Arrange
+        var emptyErrors = new Dictionary<string, string[]>();
+
+        // Act & Assert
+        Assert.Throws<ArgumentException>(() => Result<string>.Failure(emptyErrors));
+    }
+
+    /// <summary>
+    /// Verifies that passing a <see langword="null"/> dictionary to <see cref="Result{T}.Failure(IDictionary{string, string[]}, string, string)"/>
+    /// throws an <see cref="ArgumentNullException"/>.
+    /// </summary>
+    [Fact]
+    public void Failure_WithNullDictionary_ShouldThrowArgumentNullException()
+    {
+        // Act & Assert
+        Assert.Throws<ArgumentNullException>(() => Result<string>.Failure((IDictionary<string, string[]>)null!));
+    }
+
+    /// <summary>
+    /// Verifies that <see cref="Result{T}.Match{TOut}(Func{T, TOut}, Func{DomainError, TOut})"/>
+    /// invokes the failure callback with access to <see cref="DomainError.Errors"/> when validation errors exist.
+    /// </summary>
+    [Fact]
+    public void Match_WhenFailedWithValidationErrors_ShouldInvokeOnFailureWithErrors()
+    {
+        // Arrange
+        var errors = new Dictionary<string, string[]>
+        {
+            ["FullName"] = ["الاسم الكامل مطلوب."]
+        };
+        var result = Result<int>.Failure(errors);
+
+        // Act
+        var errorCount = result.Match(
+            onSuccess: _ => 0,
+            onFailure: error => error.Errors?.Count ?? 0
+        );
+
+        // Assert
+        Assert.False(result.IsSuccess);
+        Assert.Equal(1, errorCount);
+    }
 }
 

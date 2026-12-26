@@ -116,6 +116,25 @@ public sealed class Result<T> : ResultBase
     public static Result<T> Failure(DomainError error) => new(default, false, error);
 
     /// <summary>
+    /// Creates a failed <see cref="Result{T}"/> containing a validation <see cref="DomainError"/>
+    /// populated with field-specific error messages.
+    /// </summary>
+    /// <param name="errors">A dictionary mapping field or property names to their validation error messages.</param>
+    /// <param name="code">The error code identifying the validation failure.</param>
+    /// <param name="message">The human-readable summary message describing the validation failure.</param>
+    /// <returns>
+    /// A failed <see cref="Result{T}"/> wrapping a <see cref="DomainError"/> of kind <see cref="ErrorKind.Validation"/>.
+    /// </returns>
+    /// <exception cref="ArgumentNullException">Thrown when <paramref name="errors"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException">Thrown when <paramref name="errors"/> is empty.</exception>
+    public static Result<T> Failure(
+        IDictionary<string, string[]> errors,
+        string code = "General.Validation",
+        string message = "One or more validation errors occurred.")
+        => Failure(DomainError.Validation(errors, code, message));
+
+
+    /// <summary>
     /// Implicitly converts a value into a successful <see cref="Result{T}"/> by calling
     /// <see cref="Success(T)"/>.
     /// </summary>
